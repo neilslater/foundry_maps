@@ -9,7 +9,7 @@ module FoundryMap
     # The co-ordinate property "c" is how Foundry does it, keeping it the same here
     # rubocop:disable Naming/MethodParameterName
 
-    include Foundry::Geometry
+    include FoundryMap::Geometry
 
     # Represents a Foundry wall segment with sensible defaults.
     #

@@ -5,7 +5,7 @@ module FoundryMap
   module Geometry
     def transform(degrees: 0, offset_x: 0, offset_y: 0)
       transformed_c = rotate_and_offset(c, degrees:, offset_x:, offset_y:)
-      dup = self.class.new(segment.to_h)
+      dup = self.class.new(to_h)
       dup.c = transformed_c
       dup
     end

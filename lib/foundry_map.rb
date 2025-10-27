@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "foundry_map/version"
+require_relative "foundry_map/geometry"
+require_relative "foundry_map/wall_segment"
 
 module FoundryMap
   class Error < StandardError; end

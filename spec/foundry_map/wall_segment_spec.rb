@@ -42,11 +42,11 @@ RSpec.describe FoundryMap::WallSegment do
       expect(seg.c).to eq([1, 2, 3, 4])
       expect(seg.move).to eq(99)
       expect(seg.threshold).to eq({
-        "light" => nil,
-        "sight" => 42,
-        "sound" => nil,
-        "attenuation" => true
-      })
+                                    "light" => nil,
+                                    "sight" => 42,
+                                    "sound" => nil,
+                                    "attenuation" => true
+                                  })
     end
 
     it "leaves unspecified keys at their default values" do
@@ -110,8 +110,8 @@ RSpec.describe FoundryMap::WallSegment do
       expect(seg.door).to eq(6)
       expect(seg.ds).to eq(7)
       expect(seg.threshold).to eq({
-        "light" => 8, "sight" => 9, "sound" => 10, "attenuation" => true
-      })
+                                    "light" => 8, "sight" => 9, "sound" => 10, "attenuation" => true
+                                  })
       expect(seg.flags).to eq({ "foo" => "bar" })
     end
 
@@ -135,22 +135,22 @@ RSpec.describe FoundryMap::WallSegment do
       )
 
       expect(seg.to_h).to eq({
-        "c" => [21, 22, 23, 24],
-        "move" => 3,
-        "sight" => 20,
-        "sound" => 20,
-        "light" => 20,
-        "dir" => 0,
-        "door" => 0,
-        "ds" => 0,
-        "flags" => {},
-        "threshold" => {
-          "light" => nil,
-          "sight" => nil,
-          "sound" => 12,
-          "attenuation" => false
-        }
-      })
+                               "c" => [21, 22, 23, 24],
+                               "move" => 3,
+                               "sight" => 20,
+                               "sound" => 20,
+                               "light" => 20,
+                               "dir" => 0,
+                               "door" => 0,
+                               "ds" => 0,
+                               "flags" => {},
+                               "threshold" => {
+                                 "light" => nil,
+                                 "sight" => nil,
+                                 "sound" => 12,
+                                 "attenuation" => false
+                               }
+                             })
     end
   end
 
@@ -165,9 +165,7 @@ RSpec.describe FoundryMap::WallSegment do
     it "includes geometry helpers (if available)" do
       # The class includes Foundry::Geometry in the given code.
       # This spec defensively checks for the method only if the module is defined.
-      if defined?(Foundry::Geometry)
-        expect(described_class.included_modules).to include(Foundry::Geometry)
-      end
+      expect(described_class.included_modules).to include(Foundry::Geometry) if defined?(Foundry::Geometry)
     end
   end
 end

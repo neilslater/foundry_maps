@@ -2,6 +2,7 @@ PATH
   remote: .
   specs:
     foundry_map (0.1.0)
+      rmagick (>= 6.0, < 7.0)
 
 GEM
   remote: https://rubygems.org/
@@ -18,10 +19,12 @@ GEM
     json (2.15.1)
     language_server-protocol (3.17.0.5)
     lint_roller (1.1.0)
+    observer (0.1.2)
     parallel (1.27.0)
     parser (3.3.9.0)
       ast (~> 2.4.1)
       racc
+    pkg-config (1.6.4)
     pp (0.6.3)
       prettyprint
     prettyprint (0.2.0)
@@ -39,6 +42,9 @@ GEM
     regexp_parser (2.11.3)
     reline (0.6.2)
       io-console (~> 0.5)
+    rmagick (6.1.4)
+      observer (~> 0.1)
+      pkg-config (~> 1.4)
     rspec (3.13.2)
       rspec-core (~> 3.13.0)
       rspec-expectations (~> 3.13.0)

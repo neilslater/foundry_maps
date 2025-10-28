@@ -3,6 +3,7 @@
 require_relative "foundry_map/version"
 require_relative "foundry_map/geometry"
 require_relative "foundry_map/wall_segment"
+require_relative "foundry_map/graphic"
 
 module FoundryMap
   class Error < StandardError; end

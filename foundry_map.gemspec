@@ -5,8 +5,8 @@ require_relative "lib/foundry_map/version"
 Gem::Specification.new do |spec|
   spec.name = "foundry_map"
   spec.version = FoundryMap::VERSION
-  spec.authors = ['Neil Slater']
-  spec.email = ['slobo777@gmail.com']
+  spec.authors = ["Neil Slater"]
+  spec.email = ["slobo777@gmail.com"]
 
   spec.summary = "Generates maps for importing to FoundryVTT."
   spec.description = "Generates maps for importing to FoundryVTT."
@@ -14,7 +14,7 @@ Gem::Specification.new do |spec|
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.1.0"
 
-  spec.metadata["allowed_push_host"] = 'https://rubygems.com'
+  spec.metadata["allowed_push_host"] = "https://rubygems.com"
 
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = "https://github.com/neilslater/foundry_maps"
@@ -35,7 +35,7 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
 
   # Uncomment to register a new dependency of your gem
-  spec.add_dependency 'rmagick', '>= 6.0', '< 7.0'
+  spec.add_dependency "rmagick", ">= 6.0", "< 7.0"
 
   # For more information and examples about making a new gem, check out our
   # guide at: https://bundler.io/guides/creating_gem.html

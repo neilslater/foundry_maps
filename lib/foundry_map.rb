@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "nanoid"
+
 require_relative "foundry_map/version"
 require_relative "foundry_map/geometry"
 require_relative "foundry_map/wall_segment"

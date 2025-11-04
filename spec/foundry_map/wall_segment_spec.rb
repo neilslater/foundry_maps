@@ -9,14 +9,15 @@ RSpec.describe FoundryMap::WallSegment do
 
       expect(seg.c).to eq([950, 1450, 950, 1900])
       expect(seg.move).to eq(20)
-      expect(seg.sight).to eq(20)
-      expect(seg.sound).to eq(20)
-      expect(seg.light).to eq(20)
+      expect(seg.sight).to eq(10)
+      expect(seg.sound).to eq(10)
+      expect(seg.light).to eq(10)
       expect(seg.dir).to eq(0)
       expect(seg.door).to eq(0)
       expect(seg.ds).to eq(0)
       expect(seg.threshold).to eq({ "light" => nil, "sight" => nil, "sound" => nil, "attenuation" => false })
       expect(seg.flags).to eq({})
+      expect(seg.id).to match(/\A[A-Za-x0-9]{16}\z/)
     end
 
     it "does not mutate DEFAULTS when overriding attributes" do
@@ -53,7 +54,7 @@ RSpec.describe FoundryMap::WallSegment do
       seg = described_class.new(move: 0)
 
       expect(seg.move).to eq(0)
-      expect(seg.sight).to eq(20) # still default
+      expect(seg.sight).to eq(10) # still default
     end
   end
 
@@ -62,7 +63,7 @@ RSpec.describe FoundryMap::WallSegment do
       seg = described_class.standard(c: [5, 6, 7, 8])
       expect(seg.c).to eq([5, 6, 7, 8])
       expect(seg.move).to eq(20)
-      expect(seg.sight).to eq(20)
+      expect(seg.sight).to eq(10)
     end
   end
 
@@ -121,7 +122,7 @@ RSpec.describe FoundryMap::WallSegment do
 
       expect(seg.c).to eq([1, 2, 3, 4])
       expect(seg.move).to eq(0)
-      expect(seg.sight).to eq(20) # default
+      expect(seg.sight).to eq(10) # default
       expect(seg.threshold).to include("attenuation" => false) # default preserved
     end
   end
@@ -130,16 +131,17 @@ RSpec.describe FoundryMap::WallSegment do
     it "returns a Hash with string keys shaped like Foundry expects" do
       seg = described_class.new(
         c: [21, 22, 23, 24],
-        move: 3,
-        threshold: { sound: 12 }
+        move: 20,
+        threshold: { sound: 12 },
+        _id: "hello"
       )
 
-      expect(seg.to_h).to eq({
+      expect(seg.to_h).to eql({
                                "c" => [21, 22, 23, 24],
-                               "move" => 3,
-                               "sight" => 20,
-                               "sound" => 20,
-                               "light" => 20,
+                               "move" => 20,
+                               "sight" => 10,
+                               "sound" => 10,
+                               "light" => 10,
                                "dir" => 0,
                                "door" => 0,
                                "ds" => 0,
@@ -149,7 +151,8 @@ RSpec.describe FoundryMap::WallSegment do
                                  "sight" => nil,
                                  "sound" => 12,
                                  "attenuation" => false
-                               }
+                               },
+                               "_id" => "hello"
                              })
     end
   end

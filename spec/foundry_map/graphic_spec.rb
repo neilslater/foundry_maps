@@ -16,7 +16,7 @@ RSpec.describe FoundryMap::Graphic do
 
     it "coerces from a Magick::Image (clones by default)" do
       src = make_image(color: "green")
-      g   = described_class.new(src) # clone: true (default)
+      g = described_class.new(src) # clone: true (default)
 
       # Mutate the source; Graphic should be unaffected (since it cloned)
       src.pixel_color(0, 0, "blue")
@@ -27,7 +27,7 @@ RSpec.describe FoundryMap::Graphic do
 
     it "can keep reference when clone: false" do
       src = make_image(color: "yellow")
-      g   = described_class.new(src, clone: false)
+      g = described_class.new(src, clone: false)
 
       # Mutate the source; Graphic should reflect change (same object)
       src.pixel_color(0, 0, "black")
@@ -48,7 +48,7 @@ RSpec.describe FoundryMap::Graphic do
 
     it "coerces from a FoundryMap::Graphic (cloned by default)" do
       base = described_class.new(make_image(color: "purple"))
-      g    = described_class.new(base) # clone: true
+      g = described_class.new(base) # clone: true
 
       expect(g.image).to be_a(Magick::Image)
       expect(g.image).not_to equal(base.image)

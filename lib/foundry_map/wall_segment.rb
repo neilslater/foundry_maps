@@ -27,9 +27,9 @@ module FoundryMap
     DEFAULTS = {
       "c" => [950, 1450, 950, 1900],
       "move" => 20,
-      "sight" => 20,
-      "sound" => 20,
-      "light" => 20,
+      "sight" => 10,
+      "sound" => 10,
+      "light" => 10,
       "dir" => 0,
       "door" => 0,
       "ds" => 0,
@@ -42,7 +42,7 @@ module FoundryMap
       "flags" => {}
     }.freeze
 
-    attr_accessor :c, :move, :sight, :sound, :light, :dir, :door, :ds, :threshold, :flags
+    attr_accessor :c, :move, :sight, :sound, :light, :dir, :door, :ds, :threshold, :flags, :id
 
     # Accepts a Hash with string or symbol keys. Any omitted keys fall back to defaults.
     def initialize(attrs = {})
@@ -72,7 +72,7 @@ module FoundryMap
     def to_h
       {
         "c" => @c, "move" => @move, "sight" => @sight, "sound" => @sound, "light" => @light,
-        "dir" => @dir, "door" => @door, "ds" => @ds, "flags" => @flags,
+        "dir" => @dir, "door" => @door, "ds" => @ds, "flags" => @flags, "_id" => @id,
         "threshold" => {
           "light" => @threshold["light"],
           "sight" => @threshold["sight"],
@@ -100,8 +100,13 @@ module FoundryMap
       @ds        = src["ds"]
       @threshold = src["threshold"]
       @flags     = src["flags"]
+      @id        = src["_id"] || generate_id
     end
 
+    def generate_id
+      Nanoid.generate(size: 16, alphabet: '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
+    end
+  
     def stringify_keys(hash)
       hash.each_with_object({}) do |(k, v), h|
         key = k.to_s

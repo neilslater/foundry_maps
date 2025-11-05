@@ -22,6 +22,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             imagemagick \
             libmagickwand-dev \
+            libmagickcore-6.q16-6-extra \
             pkg-config
           # sanity checks
           magick -version || convert -version

@@ -2,28 +2,37 @@ name: Ruby
 
 on:
   push:
-    branches:
-      - main
-
+    branches: [ main ]
   pull_request:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     name: Ruby ${{ matrix.ruby }}
     strategy:
       matrix:
-        ruby:
-          - '3.4.5'
+        ruby: ['3.4.5']
 
     steps:
       - uses: actions/checkout@v4
-      - name: Install image magick
-        run: sudo apt install imagemagick
+
+      - name: Install ImageMagick (Homebrew)
+        run: |
+          brew update
+          brew install imagemagick pkg-config
+          brew link --overwrite imagemagick
+          magick -version
+
+      - name: Export build env for rmagick
+        run: |
+          echo "PKG_CONFIG_PATH=$(brew --prefix)/lib/pkgconfig" >> "$GITHUB_ENV"
+          echo "BUNDLE_BUILD__RMAGICK=--with-opt-dir=$(brew --prefix)" >> "$GITHUB_ENV"
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
-      - name: Run the default task
+
+      - name: Run specs
         run: bundle exec rake

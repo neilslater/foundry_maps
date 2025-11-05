@@ -61,36 +61,41 @@ RSpec.describe "FoundryMap::Graphic#composite" do
     context "masked with greyscale PNG" do
       # The default mask_image
       it_behaves_like 'compositing an overlay'
+
+      context "with feathering applied" do
+        let(:mask_options) { { feather: 10 } }
+        let(:expected_label) { "feathered" }
+
+        it_behaves_like 'compositing an overlay'
+      end
     end
 
     context "masked with greyscale JPEG" do
       let(:mask_image) { mask_gs_jpg }
 
       it_behaves_like 'compositing an overlay'
+
+      context "with feathering applied" do
+        let(:mask_options) { { feather: 10 } }
+        let(:expected_label) { "feathered" }
+
+        it_behaves_like 'compositing an overlay'
+      end
     end
 
-    context "masked using alpha channel of PNG mask" do
+    context "masked using alpha channel of PNG" do
       let(:mask_image) { mask_alpha }
       let(:mask_options) { { use_alpha: true } }
 
       it_behaves_like 'compositing an overlay'
+
+      context "with feathering applied" do
+        let(:mask_options) { { use_alpha: true, feather: 10 } }
+        let(:expected_label) { "feathered" }
+
+        it_behaves_like 'compositing an overlay'
+      end
     end
-  end
-
-  # --------------------------
-  # feathered
-  # --------------------------
-  it "feathered: JPG mask (E) with feather(10)" do
-    compose_and_expect(flatten: 0, base: background, overlay: rgba_trans, mask: mask_gs_jpg, expect_name: "feathered", mask_opts: { feather: 10 })
-  end
-
-  it "feathered: PNG mask (F) with feather(10)" do
-    compose_and_expect(flatten: 0, base: background, overlay: rgba_trans, mask: mask_gs_png, expect_name: "feathered", mask_opts: { feather: 10 })
-  end
-
-  it "feathered: alpha mask (G) with use_alpha + feather(10), flattened" do
-    compose_and_expect(flatten: 1, base: background, overlay: rgba_trans, mask: mask_alpha, expect_name: "feathered",
-                       mask_opts: { feather: 10, use_alpha: true })
   end
 
   # --------------------------

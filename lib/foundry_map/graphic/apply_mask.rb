@@ -4,7 +4,8 @@ require "rmagick"
 
 module FoundryMap
   class Graphic
-    # Implementation of apply_mask, separate for simpler management
+    # Implementation of apply_mask, separate for simpler management. Can only be included in FoundryMap::Graphic or
+    # other class that has `#coerce_to_cloned_image`.
     module ApplyMask
       # Apply a mask to the current image's alpha channel.
       # Returns a NEW Graphic (non-mutating).
@@ -17,7 +18,7 @@ module FoundryMap
       # @return [FoundryMap::Graphic]
       def apply_mask(graphic:, use_alpha: false, negate: false, feather: 0)
         masked = masked_image(graphic: graphic, use_alpha: use_alpha, negate: negate, feather: feather)
-        self.class.new(masked) # clone in initialize is fine
+        self.class.new(masked)
       end
 
       # Mutating version. Updates @image and returns self.
@@ -28,7 +29,6 @@ module FoundryMap
 
       private
 
-      # Build the result image by copying the (processed) mask's intensity into dest alpha.
       def masked_image(graphic:, use_alpha:, negate:, feather:)
         dst = image.copy
 
@@ -38,7 +38,7 @@ module FoundryMap
         dst_initial_alpha = dst.alpha?
         dst.alpha(Magick::ActivateAlphaChannel)
 
-        if dst_initial_alpha || !use_alpha
+        if dst_initial_alpha
           existing = extract_alpha(dst)
           mask = existing.composite(mask, 0, 0, Magick::MultiplyCompositeOp)
         end
@@ -50,21 +50,16 @@ module FoundryMap
         mask = if use_alpha
                  extract_alpha(mask)
                else
-                 mask.alpha(Magick::DeactivateAlphaChannel)
-                 mask
+                 mask.quantize(256, Magick::GRAYColorspace)
                end
 
-        # 3) Optional negate toggle
-        mask.negate! if negate
+        mask = mask.negate if negate
 
-        # 4) Optional feather (blur)
-        mask.blur_image!(0, feather) if feather&.positive?
+        mask = mask.blur_image(0, feather) if feather&.positive?
 
         mask
       end
 
-      # Robustly copy the mask's intensity into dst's alpha channel across RMagick versions.
-      # White (max) -> fully opaque; Black (0) -> fully transparent.
       def copy_mask_into_alpha(dst_img, mask_img)
         dst_img.composite_channel(mask_img, 0, 0, Magick::CopyAlphaCompositeOp)
       end

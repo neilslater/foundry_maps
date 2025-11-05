@@ -2,9 +2,7 @@ name: Ruby
 
 on:
   push:
-    branches:
-      - main
-
+    branches: [ main ]
   pull_request:
 
 jobs:
@@ -13,17 +11,27 @@ jobs:
     name: Ruby ${{ matrix.ruby }}
     strategy:
       matrix:
-        ruby:
-          - '3.4.5'
+        ruby: ['3.4.5']
 
     steps:
       - uses: actions/checkout@v4
-      - name: Install image magick
-        run: sudo apt install imagemagick
+
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            imagemagick \
+            libmagickwand-dev \
+            pkg-config
+          # sanity checks
+          magick -version || convert -version
+          pkg-config --modversion ImageMagick
+
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
-      - name: Run the default task
+
+      - name: Run specs
         run: bundle exec rake

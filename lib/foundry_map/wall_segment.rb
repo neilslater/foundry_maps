@@ -42,7 +42,7 @@ module FoundryMap
       "flags" => {}
     }.freeze
 
-    attr_accessor :c, :move, :sight, :sound, :light, :dir, :door, :ds, :threshold, :flags
+    attr_accessor :c, :move, :sight, :sound, :light, :dir, :door, :ds, :threshold, :flags, :id
 
     # Accepts a Hash with string or symbol keys. Any omitted keys fall back to defaults.
     def initialize(attrs = {})
@@ -55,11 +55,11 @@ module FoundryMap
     end
 
     def self.passable_terrain(c:)
-      new(c:, move: 0, sight: 10)
+      new(c:, move: 0, sight: 10, sound: 10)
     end
 
     def self.impassable_terrain(c:)
-      new(c:, sight: 10)
+      new(c:, sight: 10, sound: 10)
     end
 
     # Convenience constructor from a JSON string.
@@ -72,7 +72,7 @@ module FoundryMap
     def to_h
       {
         "c" => @c, "move" => @move, "sight" => @sight, "sound" => @sound, "light" => @light,
-        "dir" => @dir, "door" => @door, "ds" => @ds, "flags" => @flags,
+        "dir" => @dir, "door" => @door, "ds" => @ds, "flags" => @flags, "_id" => @id,
         "threshold" => {
           "light" => @threshold["light"],
           "sight" => @threshold["sight"],
@@ -87,19 +87,34 @@ module FoundryMap
       to_h.to_json(*opts)
     end
 
+    def fresh_id!
+      @id = generate_id
+    end
+
     private
 
     def assign_attrs(src)
+      @id        = src["_id"] || generate_id
+
       @c         = src["c"]
+      @dir       = src["dir"]
+      @door      = src["door"]
+      @ds        = src["ds"]
+      @flags     = src["flags"]
+
+      assign_blocking_attrs(src)
+    end
+
+    def assign_blocking_attrs(src)
       @move      = src["move"]
       @sight     = src["sight"]
       @sound     = src["sound"]
       @light     = src["light"]
-      @dir       = src["dir"]
-      @door      = src["door"]
-      @ds        = src["ds"]
       @threshold = src["threshold"]
-      @flags     = src["flags"]
+    end
+
+    def generate_id
+      Nanoid.generate(size: 16, alphabet: "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
     end
 
     def stringify_keys(hash)

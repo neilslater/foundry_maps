@@ -17,6 +17,7 @@ RSpec.describe FoundryMap::WallSegment do
       expect(seg.ds).to eq(0)
       expect(seg.threshold).to eq({ "light" => nil, "sight" => nil, "sound" => nil, "attenuation" => false })
       expect(seg.flags).to eq({})
+      expect(seg.id).to match(/\A[A-Za-z0-9]{16}\z/)
     end
 
     it "does not mutate DEFAULTS when overriding attributes" do
@@ -130,27 +131,29 @@ RSpec.describe FoundryMap::WallSegment do
     it "returns a Hash with string keys shaped like Foundry expects" do
       seg = described_class.new(
         c: [21, 22, 23, 24],
-        move: 3,
-        threshold: { sound: 12 }
+        move: 20,
+        threshold: { sound: 12 },
+        _id: "hello"
       )
 
-      expect(seg.to_h).to eq({
-                               "c" => [21, 22, 23, 24],
-                               "move" => 3,
-                               "sight" => 20,
-                               "sound" => 20,
-                               "light" => 20,
-                               "dir" => 0,
-                               "door" => 0,
-                               "ds" => 0,
-                               "flags" => {},
-                               "threshold" => {
-                                 "light" => nil,
-                                 "sight" => nil,
-                                 "sound" => 12,
-                                 "attenuation" => false
-                               }
-                             })
+      expect(seg.to_h).to eql({
+                                "c" => [21, 22, 23, 24],
+                                "move" => 20,
+                                "sight" => 20,
+                                "sound" => 20,
+                                "light" => 20,
+                                "dir" => 0,
+                                "door" => 0,
+                                "ds" => 0,
+                                "flags" => {},
+                                "threshold" => {
+                                  "light" => nil,
+                                  "sight" => nil,
+                                  "sound" => 12,
+                                  "attenuation" => false
+                                },
+                                "_id" => "hello"
+                              })
     end
   end
 
@@ -166,6 +169,17 @@ RSpec.describe FoundryMap::WallSegment do
       # The class includes Foundry::Geometry in the given code.
       # This spec defensively checks for the method only if the module is defined.
       expect(described_class.included_modules).to include(Foundry::Geometry) if defined?(Foundry::Geometry)
+    end
+  end
+
+  describe "#fresh_id!" do
+    it "generates a new nanoid" do
+      seg = described_class.new(c: [21, 22, 23, 24], _id: "original_id")
+
+      seg.fresh_id!
+
+      expect(seg.id).not_to eql "original_id"
+      expect(seg.id).to match(/\A[A-Za-z0-9]{16}\z/)
     end
   end
 end

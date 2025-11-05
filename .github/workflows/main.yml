@@ -18,6 +18,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      - name: Install image magick
+        run: sudo apt install imagemagick
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:

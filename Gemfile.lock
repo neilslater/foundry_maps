@@ -2,7 +2,8 @@ PATH
   remote: .
   specs:
     foundry_map (0.1.0)
-      rmagick (>= 6.0, < 7.0)
+      nanoid (>= 2.0, < 3.0)
+      rmagick (>= 6.0)
 
 GEM
   remote: https://rubygems.org/
@@ -19,6 +20,7 @@ GEM
     json (2.15.1)
     language_server-protocol (3.17.0.5)
     lint_roller (1.1.0)
+    nanoid (2.0.0)
     observer (0.1.2)
     parallel (1.27.0)
     parser (3.3.9.0)
@@ -87,6 +89,7 @@ DEPENDENCIES
   foundry_map!
   irb
   rake (~> 13.0)
+  rmagick (~> 6.1)
   rspec (~> 3.0)
   rubocop (~> 1.21)
 

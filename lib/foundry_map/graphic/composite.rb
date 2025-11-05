@@ -35,19 +35,27 @@ module FoundryMap
 
         src = apply_mask_to_composite(src, mask) if mask
 
-        apply_opacity_to_composite(src, opacity)
+        src = apply_opacity_to_composite(src, opacity)
 
         op = coerce_compose_operator(compose)
         base.composite(src, vec.x, vec.y, op)
       end
 
-      def apply_opacity_to_composite(src, opacity)
-        # Uniform overall opacity on the source
-        return unless opacity && opacity < 100
+      def apply_opacity_to_composite(src_img, opacity_percent)
+        f = opacity_percent.to_f / 100.0
+        return src_img if f >= 0.999
 
-        factor = opacity.to_f / 100.0
-        src.alpha(Magick::ActivateAlphaChannel)
-        src.opacity = ((1.0 - factor) * Magick::QuantumRange).to_i
+        # Extract current alpha as grayscale intensity
+        alpha_img = extract_alpha(src_img)
+        # Multiply everything by opacity
+        alpha_img.quantum_operator(Magick::MultiplyQuantumOperator, f)
+
+        # Ensure dest has alpha channel
+        dst = src_img.copy
+        dst.alpha(Magick::ActivateAlphaChannel)
+
+        # Copy blended mask into alpha channel
+        copy_mask_into_alpha(dst, alpha_img)
       end
 
       def apply_mask_to_composite(src, mask)

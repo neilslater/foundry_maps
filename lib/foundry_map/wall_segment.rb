@@ -87,6 +87,10 @@ module FoundryMap
       to_h.to_json(*opts)
     end
 
+    def fresh_id!
+      @id = generate_id
+    end
+
     private
 
     def assign_attrs(src)

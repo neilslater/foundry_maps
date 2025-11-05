@@ -171,4 +171,15 @@ RSpec.describe FoundryMap::WallSegment do
       expect(described_class.included_modules).to include(Foundry::Geometry) if defined?(Foundry::Geometry)
     end
   end
+
+  describe "#fresh_id!" do
+    it "generates a new nanoid" do
+      seg = described_class.new(c: [21, 22, 23, 24], _id: "original_id")
+
+      seg.fresh_id!
+
+      expect(seg.id).not_to eql "original_id"
+      expect(seg.id).to match(/\A[A-Za-z0-9]{16}\z/)
+    end
+  end
 end

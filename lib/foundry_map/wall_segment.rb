@@ -90,23 +90,29 @@ module FoundryMap
     private
 
     def assign_attrs(src)
+      @id        = src["_id"] || generate_id
+
       @c         = src["c"]
+      @dir       = src["dir"]
+      @door      = src["door"]
+      @ds        = src["ds"]
+      @flags     = src["flags"]
+
+      assign_blocking_attrs(src)
+    end
+
+    def assign_blocking_attrs(src)
       @move      = src["move"]
       @sight     = src["sight"]
       @sound     = src["sound"]
       @light     = src["light"]
-      @dir       = src["dir"]
-      @door      = src["door"]
-      @ds        = src["ds"]
       @threshold = src["threshold"]
-      @flags     = src["flags"]
-      @id        = src["_id"] || generate_id
     end
 
     def generate_id
-      Nanoid.generate(size: 16, alphabet: '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
+      Nanoid.generate(size: 16, alphabet: "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
     end
-  
+
     def stringify_keys(hash)
       hash.each_with_object({}) do |(k, v), h|
         key = k.to_s

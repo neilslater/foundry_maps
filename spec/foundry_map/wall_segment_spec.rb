@@ -137,23 +137,23 @@ RSpec.describe FoundryMap::WallSegment do
       )
 
       expect(seg.to_h).to eql({
-                               "c" => [21, 22, 23, 24],
-                               "move" => 20,
-                               "sight" => 10,
-                               "sound" => 10,
-                               "light" => 10,
-                               "dir" => 0,
-                               "door" => 0,
-                               "ds" => 0,
-                               "flags" => {},
-                               "threshold" => {
-                                 "light" => nil,
-                                 "sight" => nil,
-                                 "sound" => 12,
-                                 "attenuation" => false
-                               },
-                               "_id" => "hello"
-                             })
+                                "c" => [21, 22, 23, 24],
+                                "move" => 20,
+                                "sight" => 10,
+                                "sound" => 10,
+                                "light" => 10,
+                                "dir" => 0,
+                                "door" => 0,
+                                "ds" => 0,
+                                "flags" => {},
+                                "threshold" => {
+                                  "light" => nil,
+                                  "sight" => nil,
+                                  "sound" => 12,
+                                  "attenuation" => false
+                                },
+                                "_id" => "hello"
+                              })
     end
   end
 

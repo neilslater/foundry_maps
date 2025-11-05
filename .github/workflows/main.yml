@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     name: Ruby ${{ matrix.ruby }}
     strategy:
       matrix:
@@ -16,17 +16,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install ImageMagick
+      - name: Install ImageMagick (Homebrew)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            imagemagick \
-            libmagickwand-dev \
-            libmagickcore-6.q16-6-extra \
-            pkg-config
-          # sanity checks
-          magick -version || convert -version
-          pkg-config --modversion ImageMagick
+          brew update
+          brew install imagemagick pkg-config
+          brew link --overwrite imagemagick
+          magick -version
+
+      - name: Export build env for rmagick
+        run: |
+          echo "PKG_CONFIG_PATH=$(brew --prefix)/lib/pkgconfig" >> "$GITHUB_ENV"
+          echo "BUNDLE_BUILD__RMAGICK=--with-opt-dir=$(brew --prefix)" >> "$GITHUB_ENV"
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1

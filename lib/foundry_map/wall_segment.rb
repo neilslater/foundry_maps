@@ -27,9 +27,9 @@ module FoundryMap
     DEFAULTS = {
       "c" => [950, 1450, 950, 1900],
       "move" => 20,
-      "sight" => 10,
-      "sound" => 10,
-      "light" => 10,
+      "sight" => 20,
+      "sound" => 20,
+      "light" => 20,
       "dir" => 0,
       "door" => 0,
       "ds" => 0,
@@ -55,11 +55,11 @@ module FoundryMap
     end
 
     def self.passable_terrain(c:)
-      new(c:, move: 0, sight: 10)
+      new(c:, move: 0, sight: 10, sound: 10)
     end
 
     def self.impassable_terrain(c:)
-      new(c:, sight: 10)
+      new(c:, sight: 10, sound: 10)
     end
 
     # Convenience constructor from a JSON string.

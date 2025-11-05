@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "rmagick"
+require_relative "graphic/apply_mask"
+require_relative "graphic/composite"
 
 module FoundryMap
   # Wrapper around RMagick providing helpful image manipulation combinations for map making.
@@ -13,6 +15,9 @@ module FoundryMap
   #
   class Graphic
     attr_reader :image
+
+    include ApplyMask
+    include Composite
 
     # @param image [String, Magick::Image, FoundryMap::Graphic]
     def initialize(image_or_graphic, clone: true)

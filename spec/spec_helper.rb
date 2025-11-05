@@ -3,6 +3,8 @@
 require "foundry_map"
 require "tmpdir"
 
+FIXTURE_DIR = File.join(__dir__, "fixtures")
+
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure
   config.example_status_persistence_file_path = ".rspec_status"
@@ -27,7 +29,7 @@ def rgb_at(image, x_offset, y_offset)
 end
 
 def test_graphic(path)
-  FoundryMap::Graphic.load(File.join(__dir__, "fixtures", path))
+  FoundryMap::Graphic.load(File.join(FIXTURE_DIR, path))
 end
 
 RSpec::Matchers.define :be_image_like do |expected|

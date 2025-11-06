@@ -7,9 +7,11 @@ module FoundryMap
     # rubocop:disable Naming/MethodParameterName
     attr_reader :x, :y
 
-    def initialize(x = 0, y = 0)
-      @x = Integer(x)
-      @y = Integer(y)
+    DEGREES_TO_RADIANS = Math::PI / 180.0
+
+    def initialize(x = 0.0, y = 0.0)
+      @x = x.to_f
+      @y = y.to_f
       freeze
     end
 
@@ -31,6 +33,12 @@ module FoundryMap
       end
     end
 
+    def coerce(other)
+      return [self.class.new(other, other), self] if other.is_a?(Numeric)
+
+      [other, self]
+    end
+
     # Basic ops (return new vectors)
     def +(other)
       o = self.class.coerce(other)
@@ -43,7 +51,9 @@ module FoundryMap
     end
 
     def *(other)
-      self.class.new(x * other, y * other)
+      return self.class.new(x * other, y * other) if other.is_a?(Numeric) # scalar multiply
+
+      elementwise_mul(other)
     end
 
     # Useful helpers
@@ -63,6 +73,24 @@ module FoundryMap
       [x, y].hash
     end
 
+    def round
+      self.class.new(x.round, y.round)
+    end
+
+    def rotate(degrees)
+      rad = degrees.to_f * DEGREES_TO_RADIANS
+      cos = Math.cos(rad)
+      sin = Math.sin(rad)
+
+      self.class.new((x * cos) - (y * sin), (x * sin) + (y * cos))
+    end
+
+    private
+
+    def elementwise_mul(other)
+      o = self.class.coerce(other)
+      self.class.new(x * o.x, y * o.y)
+    end
     # rubocop:enable Naming/MethodParameterName
   end
 end

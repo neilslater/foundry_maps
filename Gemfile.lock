@@ -3,7 +3,7 @@ PATH
   specs:
     foundry_map (0.1.0)
       nanoid (>= 2.0, < 3.0)
-      rmagick (>= 6.0)
+      rmagick (>= 6.1)
 
 GEM
   remote: https://rubygems.org/
@@ -89,7 +89,6 @@ DEPENDENCIES
   foundry_map!
   irb
   rake (~> 13.0)
-  rmagick (~> 6.1)
   rspec (~> 3.0)
   rubocop (~> 1.21)
 

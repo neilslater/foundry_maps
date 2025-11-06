@@ -5,6 +5,8 @@ RSpec.describe "FoundryMap::Graphic#composite" do
     base.composite(graphic: overlay, offset: offset, compose: compose_op, opacity: opacity, mask: mask_arg)
   end
 
+  # Fixtures are in spec/fixtures/composite/*
+  #
   let(:folder) { "composite" }
 
   # Mirrors the original %graphic_of roles

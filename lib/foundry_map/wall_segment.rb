@@ -1,15 +1,12 @@
 # frozen_string_literal: true
 
 require "json"
-require_relative "geometry"
 
 module FoundryMap
   # Represents a single wall line segment
   class WallSegment
     # The co-ordinate property "c" is how Foundry does it, keeping it the same here
     # rubocop:disable Naming/MethodParameterName
-
-    include FoundryMap::Geometry
 
     # Represents a Foundry wall segment with sensible defaults.
     #

@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-require_relative "../../lib/foundry_map/vector"
-require_relative "../../lib/foundry_map/wall_segment"
-
 RSpec.describe FoundryMap::WallSegment do
   let(:defaults) { described_class::DEFAULTS }
   def vec(x_value, y_value) = FoundryMap::Vector.new(x_value, y_value)

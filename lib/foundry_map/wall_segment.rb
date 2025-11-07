@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 require "json"
-require_relative "vector"
-require_relative "hash_utils"
 require_relative "wall_segment/line"
 
 module FoundryMap

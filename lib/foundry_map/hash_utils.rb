@@ -1,9 +1,5 @@
 # frozen_string_literal: true
 
-require "json"
-require_relative "vector"
-require_relative "wall_segment/line"
-
 module FoundryMap
   # Adds helpers for deep cloning and deep merging
   module HashUtils

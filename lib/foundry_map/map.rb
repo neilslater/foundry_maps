@@ -1,12 +1,14 @@
 # frozen_string_literal: true
 
 require_relative "map/validation"
+require_relative "map/io"
 
 module FoundryMap
   # A Map aggregates layer graphics plus auxiliary masks used for placement logic.
   # Keep this separate from Feature for now; we may refactor shared logic later.
   class Map
     include Validation
+    include IO
 
     ALLOWED_GRAPHIC_LAYERS   = %i[base surface walls difficult top].freeze
     ALLOWED_CATEGORY_LAYERS  = [:difficult].freeze

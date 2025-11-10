@@ -142,13 +142,13 @@ module FoundryMap
         return if @graphics.empty? || @exclusion.empty?
 
         gw, gh = base_dimensions
-        exclusion_dimensions
+        ew, eh = exclusion_dimensions
 
         unless (gw % 5).zero? && (gh % 5).zero?
           raise ArgumentError, "graphics dimensions must be divisible by 5 (got #{gw}x#{gh})"
         end
 
-        validate_exclusion_size_relationship!(gw, gh, cw, ch)
+        validate_exclusion_size_relationship!(gw, gh, ew, eh)
       end
 
       # rubocop:disable Naming/MethodParameterName

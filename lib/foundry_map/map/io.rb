@@ -23,8 +23,8 @@ module FoundryMap
         FileUtils.mkdir_p(dir)
 
         save_walls!(base_path)
-        save_graphics_group!(@graphic,    base_path, "graphic")
-        save_graphics_group!(@categories, base_path, "categories")
+        save_graphics_group!(@graphics,   base_path, "graphic")
+        save_graphics_group!(@categories, base_path, "category")
         save_graphics_group!(@exclusion,  base_path, "exclusion")
         nil
       end
@@ -33,15 +33,22 @@ module FoundryMap
       module ClassMethods
         # Loads any files that exist; all groups are optional.
         def load(base_path)
+          check_load_exists!(base_path)
           walls      = load_walls(base_path)
-          graphic    = load_layer_group(base_path, "graphic",    FoundryMap::Map::ALLOWED_GRAPHIC_LAYERS)
-          categories = load_layer_group(base_path, "categories", FoundryMap::Map::ALLOWED_CATEGORY_LAYERS)
+          graphics   = load_layer_group(base_path, "graphic",    FoundryMap::Map::ALLOWED_GRAPHIC_LAYERS)
+          categories = load_layer_group(base_path, "category",   FoundryMap::Map::ALLOWED_CATEGORY_LAYERS)
           exclusion  = load_layer_group(base_path, "exclusion",  FoundryMap::Map::ALLOWED_EXCLUSION_LAYERS)
 
-          FoundryMap::Map.new(walls:, graphic:, categories:, exclusion:)
+          FoundryMap::Map.new(walls:, graphics:, categories:, exclusion:)
         end
 
         private
+
+        def check_load_exists!(base_path)
+          return if Dir.glob("#{base_path}_*.png").any?
+
+          raise "No graphics found on path '#{base_path}'"
+        end
 
         def load_walls(base_path)
           json_path = "#{base_path}_walls.json"

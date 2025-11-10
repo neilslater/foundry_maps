@@ -64,13 +64,13 @@ RSpec.describe "FoundryMap::Feature IO" do
 
         # Files that SHOULD exist
         expect(File).to exist("#{base}_walls.json")
-        expect(File).to exist("#{base}_graphics_surface.png")
-        expect(File).to exist("#{base}_categories_difficult.png")
+        expect(File).to exist("#{base}_graphic_surface.png")
+        expect(File).to exist("#{base}_category_difficult.png")
         expect(File).to exist("#{base}_exclusion_structure.png")
 
         # Files that SHOULD NOT exist (we didn't save them)
-        expect(File).not_to exist("#{base}_graphics_walls.png")
-        expect(File).not_to exist("#{base}_graphics_top.png")
+        expect(File).not_to exist("#{base}_graphic_walls.png")
+        expect(File).not_to exist("#{base}_graphic_top.png")
         expect(File).not_to exist("#{base}_exclusion_spacing.png")
 
         loaded = FoundryMap::Feature.load(base)

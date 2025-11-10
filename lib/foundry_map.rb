@@ -7,6 +7,7 @@ require_relative "foundry_map/hash_utils"
 require_relative "foundry_map/vector"
 require_relative "foundry_map/wall_segment"
 require_relative "foundry_map/graphic"
+require_relative "foundry_map/feature"
 
 module FoundryMap
   class Error < StandardError; end

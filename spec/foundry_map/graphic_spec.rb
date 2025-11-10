@@ -7,32 +7,32 @@ RSpec.describe FoundryMap::Graphic do
         path = File.join(dir, "img.png")
         make_image(color: "red").write(path)
 
-        g = described_class.new(path)
-        expect(g.image).to be_a(Magick::Image)
-        expect([g.image.columns, g.image.rows]).to eq([4, 3])
-        expect(rgb_at(g.image, 0, 0)).to(satisfy { |(r, g_, b)| r > g_ && r > b }) # looks red
+        graphic = described_class.new(path)
+        expect(graphic.image).to be_a(Magick::Image)
+        expect([graphic.image.columns, graphic.image.rows]).to eq([4, 3])
+        expect(rgb_at(graphic.image, 0, 0)).to(satisfy { |(r, g_, b)| r > g_ && r > b }) # looks red
       end
     end
 
     it "coerces from a Magick::Image (clones by default)" do
       src = make_image(color: "green")
-      g = described_class.new(src) # clone: true (default)
+      graphic = described_class.new(src) # clone: true (default)
 
       # Mutate the source; Graphic should be unaffected (since it cloned)
       src.pixel_color(0, 0, "blue")
       expect(rgb_at(src, 0, 0)).to(satisfy { |(r, g_, b)| b > r && b > g_ }) # now blue
-      expect(rgb_at(g.image, 0, 0)).to(satisfy { |(r, g_, b)| g_ > r && g_ > b }) # still green
-      expect(g.image).not_to equal(src)
+      expect(rgb_at(graphic.image, 0, 0)).to(satisfy { |(r, g_, b)| g_ > r && g_ > b }) # still green
+      expect(graphic.image).not_to equal(src)
     end
 
     it "can keep reference when clone: false" do
       src = make_image(color: "yellow")
-      g = described_class.new(src, clone: false)
+      graphic = described_class.new(src, clone: false)
 
       # Mutate the source; Graphic should reflect change (same object)
       src.pixel_color(0, 0, "black")
-      expect(rgb_at(g.image, 0, 0)).to(satisfy { |(r, g_, b)| r.zero? && g_.zero? && b.zero? })
-      expect(g.image).to equal(src)
+      expect(rgb_at(graphic.image, 0, 0)).to(satisfy { |(r, g_, b)| r.zero? && g_.zero? && b.zero? })
+      expect(graphic.image).to equal(src)
     end
 
     it "coerces from a Magick::ImageList (takes first, cloned by default)" do
@@ -40,22 +40,22 @@ RSpec.describe FoundryMap::Graphic do
       img2 = make_image(color: "blue")
       list = Magick::ImageList.new << img1 << img2
 
-      g = described_class.new(list) # clone: true
-      expect([g.image.columns, g.image.rows]).to eq([4, 3])
-      expect(rgb_at(g.image, 0, 0)).to(satisfy { |(r, g_, b)| r > g_ && r > b }) # from first (red)
-      expect(g.image).not_to equal(list.first)
+      graphic = described_class.new(list) # clone: true
+      expect([graphic.image.columns, graphic.image.rows]).to eq([4, 3])
+      expect(rgb_at(graphic.image, 0, 0)).to(satisfy { |(r, g_, b)| r > g_ && r > b }) # from first (red)
+      expect(graphic.image).not_to equal(list.first)
     end
 
     it "coerces from a FoundryMap::Graphic (cloned by default)" do
       base = described_class.new(make_image(color: "purple"))
-      g = described_class.new(base) # clone: true
+      graphic = described_class.new(base) # clone: true
 
-      expect(g.image).to be_a(Magick::Image)
-      expect(g.image).not_to equal(base.image)
+      expect(graphic.image).to be_a(Magick::Image)
+      expect(graphic.image).not_to equal(base.image)
 
-      # Mutate base; g remains unchanged
+      # Mutate base; graphic remains unchanged
       base.image.pixel_color(0, 0, "white")
-      expect(rgb_at(g.image, 0, 0)).not_to eq(rgb_at(base.image, 0, 0))
+      expect(rgb_at(graphic.image, 0, 0)).not_to eq(rgb_at(base.image, 0, 0))
     end
   end
 
@@ -67,11 +67,11 @@ RSpec.describe FoundryMap::Graphic do
 
         make_image(color: "cyan").write(src_path)
 
-        g = described_class.load(src_path)
-        expect([g.image.columns, g.image.rows]).to eq([4, 3])
-        expect(rgb_at(g.image, 0, 0)).to(satisfy { |(r, g_, b)| g_ > r && b > r }) # cyan-ish
+        graphic = described_class.load(src_path)
+        expect([graphic.image.columns, graphic.image.rows]).to eq([4, 3])
+        expect(rgb_at(graphic.image, 0, 0)).to(satisfy { |(r, g_, b)| g_ > r && b > r }) # cyan-ish
 
-        g.save(out_path)
+        graphic.save(out_path)
         expect(File).to exist(out_path)
 
         re = Magick::Image.read(out_path).first

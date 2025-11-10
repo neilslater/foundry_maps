@@ -1,31 +1,15 @@
 # frozen_string_literal: true
 
 require "json"
-require_relative "geometry"
+require_relative "wall_segment/line"
 
 module FoundryMap
   # Represents a single wall line segment
   class WallSegment
-    # The co-ordinate property "c" is how Foundry does it, keeping it the same here
     # rubocop:disable Naming/MethodParameterName
+    include HashUtils
 
-    include FoundryMap::Geometry
-
-    # Represents a Foundry wall segment with sensible defaults.
-    #
-    # Keys:
-    # - c:          [x1, y1, x2, y2] (Array<Integer>)
-    # - move:       Integer
-    # - sight:      Integer
-    # - sound:      Integer
-    # - light:      Integer
-    # - dir:        Integer
-    # - door:       Integer
-    # - ds:         Integer
-    # - threshold:  { light:, sight:, sound:, attenuation: } (Hash)
-    # - flags:      Hash
     DEFAULTS = {
-      "c" => [950, 1450, 950, 1900],
       "move" => 20,
       "sight" => 20,
       "sound" => 20,
@@ -42,12 +26,16 @@ module FoundryMap
       "flags" => {}
     }.freeze
 
-    attr_accessor :c, :move, :sight, :sound, :light, :dir, :door, :ds, :threshold, :flags, :id
+    attr_accessor :move, :sight, :sound, :light, :dir, :door, :ds, :threshold, :flags, :id, :c_line
 
-    # Accepts a Hash with string or symbol keys. Any omitted keys fall back to defaults.
+    # Requires coordinates via c: or c_start/c_end. Raises ArgumentError otherwise.
     def initialize(attrs = {})
-      src = deep_merge(DEFAULTS, stringify_keys(attrs || {}))
-      assign_attrs(src)
+      src = stringify_keys(attrs || {})
+      ensure_coordinates_present!(src)
+
+      # Merge only the non-coordinate defaults
+      src_merged = deep_merge(DEFAULTS, src)
+      assign_attrs(src_merged)
     end
 
     def self.standard(c:)
@@ -62,27 +50,32 @@ module FoundryMap
       new(c:, sight: 10, sound: 10)
     end
 
-    # Convenience constructor from a JSON string.
     def self.from_json(json_str)
       parsed = JSON.parse(json_str)
       new(parsed)
     end
 
-    # Ruby Hash (with string keys) shaped exactly like Foundry expects.
+    # Foundry-style "c" accessor / writer (array of four ints)
+    def c
+      @c_line.c
+    end
+
+    def c=(arr4)
+      @c_line = FoundryMap::WallSegment::Line.new(c: arr4)
+    end
+
     def to_h
       {
-        "c" => @c, "move" => @move, "sight" => @sight, "sound" => @sound, "light" => @light,
+        "c" => @c_line.c,
+        "move" => @move, "sight" => @sight, "sound" => @sound, "light" => @light,
         "dir" => @dir, "door" => @door, "ds" => @ds, "flags" => @flags, "_id" => @id,
         "threshold" => {
-          "light" => @threshold["light"],
-          "sight" => @threshold["sight"],
-          "sound" => @threshold["sound"],
+          "light" => @threshold["light"], "sight" => @threshold["sight"], "sound" => @threshold["sound"],
           "attenuation" => @threshold["attenuation"]
         }
       }
     end
 
-    # JSON string matching the structure shown.
     def to_json(*opts)
       to_h.to_json(*opts)
     end
@@ -91,16 +84,37 @@ module FoundryMap
       @id = generate_id
     end
 
+    # Deep copy (including id, hashes, and line)
+    def clone
+      self.class.new(
+        c_start: @c_line.c_start.to_h,
+        c_end: @c_line.c_end.to_h,
+        move: @move, sight: @sight, sound: @sound, light: @light,
+        dir: @dir, door: @door, ds: @ds,
+        threshold: deep_dup_hash(@threshold),
+        flags: deep_dup_hash(@flags),
+        _id: @id
+      )
+    end
+
     private
 
-    def assign_attrs(src)
-      @id        = src["_id"] || generate_id
+    def ensure_coordinates_present!(src)
+      return if src.key?("c") || (src.key?("c_start") && src.key?("c_end"))
 
-      @c         = src["c"]
-      @dir       = src["dir"]
-      @door      = src["door"]
-      @ds        = src["ds"]
-      @flags     = src["flags"]
+      raise ArgumentError, "WallSegment requires c: [x1,y1,x2,y2] or both c_start: and c_end:."
+    end
+
+    def assign_attrs(src)
+      @id = src["_id"] || generate_id
+
+      # Build the line object from the raw source (stringified keys)
+      @c_line = FoundryMap::WallSegment::Line.from_source(src)
+
+      @dir   = src["dir"]
+      @door  = src["door"]
+      @ds    = src["ds"]
+      @flags = src["flags"]
 
       assign_blocking_attrs(src)
     end
@@ -115,34 +129,6 @@ module FoundryMap
 
     def generate_id
       Nanoid.generate(size: 16, alphabet: "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
-    end
-
-    def stringify_keys(hash)
-      hash.each_with_object({}) do |(k, v), h|
-        key = k.to_s
-        h[key] =
-          case v
-          when Hash  then stringify_keys(v)
-          when Array then v.map { |el| el.is_a?(Hash) ? stringify_keys(el) : el }
-          else v
-          end
-      end
-    end
-
-    def deep_merge(base, extra)
-      merged = Marshal.load(Marshal.dump(base)) # deep dup
-      deep_merge_into!(merged, extra)
-    end
-
-    def deep_merge_into!(target, src)
-      src.each do |k, v|
-        if v.is_a?(Hash) && target[k].is_a?(Hash)
-          deep_merge_into!(target[k], v)
-        else
-          target[k] = v
-        end
-      end
-      target
     end
 
     # rubocop:enable Naming/MethodParameterName

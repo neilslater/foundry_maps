@@ -3,6 +3,7 @@
 require "rmagick"
 require_relative "graphic/apply_mask"
 require_relative "graphic/composite"
+require_relative "graphic/rotate"
 
 module FoundryMap
   # Wrapper around RMagick providing helpful image manipulation combinations for map making.
@@ -18,6 +19,7 @@ module FoundryMap
 
     include ApplyMask
     include Composite
+    include Rotate
 
     # @param image [String, Magick::Image, FoundryMap::Graphic]
     def initialize(image_or_graphic, clone: true)

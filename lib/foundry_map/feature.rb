@@ -7,19 +7,24 @@ module FoundryMap
   class Feature
     include Validation
 
-    ALLOWED_GRAPHIC_LAYERS   = %i[surface walls top].freeze
-    ALLOWED_CATEGORY_LAYERS  = [:difficult].freeze
-    CATEGORY_SCALE           = 0.1
+    ALLOWED_GRAPHIC_LAYERS  = %i[surface walls top].freeze
+    ALLOWED_CATEGORY_LAYERS = [:difficult].freeze
+    ALLOWED_EXCLUSION_LAYERS = %i[structure spacing].freeze
 
-    attr_reader :walls, :graphics, :categories
+    CATEGORY_SCALE  = 0.1
+    EXCLUSION_SCALE = 0.2
+
+    attr_reader :walls, :graphics, :categories, :exclusion
 
     # @param walls [Array<FoundryMap::WallSegment>]
     # @param graphics [Hash<Symbol, FoundryMap::Graphic>]
     # @param categories [Hash<Symbol, FoundryMap::Graphic>]
-    def initialize(walls: [], graphics: {}, categories: {})
+    # @param exclusion [Hash<Symbol, FoundryMap::Graphic>]
+    def initialize(walls: [], graphics: {}, categories: {}, exclusion: {})
       @walls      = Array(walls)
       @graphics   = (graphics || {}).transform_keys(&:to_sym)
       @categories = (categories || {}).transform_keys(&:to_sym)
+      @exclusion  = (exclusion  || {}).transform_keys(&:to_sym)
 
       validate!
     end
@@ -35,7 +40,6 @@ module FoundryMap
     end
 
     # Convenience: category bitmap dimensions (or nil if none provided)
-    # @return [Array(Integer, Integer), nil]
     def category_dimensions
       return nil if @categories.empty?
 
@@ -43,5 +47,18 @@ module FoundryMap
       h = first_category.image.rows
       [w, h]
     end
+
+    # Convenience: exclusion bitmap dimensions (or nil if none provided)
+    def exclusion_dimensions
+      return nil if @exclusion.empty?
+
+      w = first_exclusion.image.columns
+      h = first_exclusion.image.rows
+      [w, h]
+    end
+
+    def first_graphic   = @graphics.values.first
+    def first_category  = @categories.values.first
+    def first_exclusion = @exclusion.values.first
   end
 end

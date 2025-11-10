@@ -8,7 +8,7 @@ module FoundryMap
   class Map
     include Validation
 
-    ALLOWED_GRAPHIC_LAYERS   = %i[base surface walls top].freeze
+    ALLOWED_GRAPHIC_LAYERS   = %i[base surface walls difficult top].freeze
     ALLOWED_CATEGORY_LAYERS  = [:difficult].freeze
     ALLOWED_EXCLUSION_LAYERS = %i[structure spacing].freeze
 

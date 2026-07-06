@@ -38,6 +38,8 @@ module FoundryMap
         src = apply_opacity_to_composite(src, opacity)
 
         op = coerce_compose_operator(compose)
+        return legacy_alpha_composite(base, src, vec, op) if legacy_alpha_composite?(src, op)
+
         base.composite(src, vec.x, vec.y, op)
       end
 
@@ -62,6 +64,29 @@ module FoundryMap
         tmp = self.class.new(src)
         tmp.apply_mask!(**mask)
         tmp.image
+      end
+
+      def legacy_alpha_composite?(src, operator)
+        src.alpha? && [Magick::DifferenceCompositeOp, Magick::ScreenCompositeOp].include?(operator)
+      end
+
+      def legacy_alpha_composite(base, src, vec, operator)
+        src_for_operator = src.copy
+        src_for_operator.alpha(Magick::DeactivateAlphaChannel)
+
+        operator_result = base.composite(src_for_operator, vec.x, vec.y, operator)
+        operator_layer = operator_result.copy
+        operator_layer.alpha(Magick::ActivateAlphaChannel)
+        operator_layer = copy_mask_into_alpha(operator_layer, offset_alpha_mask(base, src, vec))
+
+        base.composite(operator_layer, 0, 0, Magick::OverCompositeOp)
+      end
+
+      def offset_alpha_mask(base, src, vec)
+        alpha = extract_alpha(src)
+        mask = Magick::Image.new(base.columns, base.rows) { |img| img.background_color = "black" }
+
+        mask.composite(alpha, vec.x, vec.y, Magick::OverCompositeOp)
       end
 
       def coerce_compose_operator(operator)

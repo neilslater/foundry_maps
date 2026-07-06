@@ -36,7 +36,7 @@ module FoundryMap
       end
 
       def validate_walls!
-        return if @walls.all? { |w| w.is_a?(FoundryMap::WallSegment) }
+        return if @walls.all?(FoundryMap::WallSegment)
 
         raise ArgumentError, "walls must be an Array<FoundryMap::WallSegment>"
       end
@@ -66,19 +66,19 @@ module FoundryMap
       end
 
       def validate_graphics_values!
-        return if @graphics.values.all? { |graphic| graphic.is_a?(FoundryMap::Graphic) }
+        return if @graphics.values.all?(FoundryMap::Graphic)
 
         raise ArgumentError, "graphics must be a Hash<Symbol, FoundryMap::Graphic>"
       end
 
       def validate_categories_values!
-        return if @categories.values.all? { |graphic| graphic.is_a?(FoundryMap::Graphic) }
+        return if @categories.values.all?(FoundryMap::Graphic)
 
         raise ArgumentError, "categories must be a Hash<Symbol, FoundryMap::Graphic>"
       end
 
       def validate_exclusion_values!
-        return if @exclusion.values.all? { |graphic| graphic.is_a?(FoundryMap::Graphic) }
+        return if @exclusion.values.all?(FoundryMap::Graphic)
 
         raise ArgumentError, "exclusion must be a Hash<Symbol, FoundryMap::Graphic>"
       end

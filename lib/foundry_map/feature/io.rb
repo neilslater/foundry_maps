@@ -8,6 +8,8 @@ module FoundryMap
   class Feature
     # load and save routines for feature objects
     module IO
+      # @param base [Class] class including this module
+      # @return [void]
       def self.included(base)
         base.extend(ClassMethods)
       end
@@ -15,6 +17,9 @@ module FoundryMap
       # ===== Instance methods =====
 
       # Save this feature to files derived from base_path.
+      #
+      # @param base_path [String] path prefix used to derive output filenames
+      # @return [nil]
       def save(base_path)
         dir = File.dirname(base_path)
         FileUtils.mkdir_p(dir)
@@ -29,6 +34,9 @@ module FoundryMap
       # ===== Class methods =====
       module ClassMethods
         # Load a feature from files derived from base_path (optional groups).
+        #
+        # @param base_path [String] path prefix used to find feature files
+        # @return [FoundryMap::Feature]
         def load(base_path)
           check_load_exists!(base_path)
           walls      = load_walls(base_path)

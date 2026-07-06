@@ -7,6 +7,8 @@ module FoundryMap
   class Map
     # load and save routines for map objects
     module IO
+      # @param base [Class] class including this module
+      # @return [void]
       def self.included(base)
         base.extend(ClassMethods)
       end
@@ -18,6 +20,9 @@ module FoundryMap
       #   <base>_graphic_<layer>.png
       #   <base>_categories_<layer>.png
       #   <base>_exclusion_<layer>.png
+      #
+      # @param base_path [String] path prefix used to derive output filenames
+      # @return [nil]
       def save(base_path)
         dir = File.dirname(base_path)
         FileUtils.mkdir_p(dir)
@@ -32,6 +37,9 @@ module FoundryMap
       # ===== Class methods =====
       module ClassMethods
         # Loads any files that exist; all groups are optional.
+        #
+        # @param base_path [String] path prefix used to find map files
+        # @return [FoundryMap::Map]
         def load(base_path)
           check_load_exists!(base_path)
           walls      = load_walls(base_path)

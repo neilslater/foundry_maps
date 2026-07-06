@@ -16,12 +16,23 @@ module FoundryMap
     CATEGORY_SCALE  = 0.1
     EXCLUSION_SCALE = 0.2
 
-    attr_reader :walls, :graphics, :categories, :exclusion
+    # @return [Array<FoundryMap::WallSegment>]
+    attr_reader :walls
+
+    # @return [Hash{Symbol => FoundryMap::Graphic}]
+    attr_reader :graphics
+
+    # @return [Hash{Symbol => FoundryMap::Graphic}]
+    attr_reader :categories
+
+    # @return [Hash{Symbol => FoundryMap::Graphic}]
+    attr_reader :exclusion
 
     # @param walls [Array<FoundryMap::WallSegment>]
     # @param graphics [Hash<Symbol, FoundryMap::Graphic>]
     # @param categories [Hash<Symbol, FoundryMap::Graphic>]
     # @param exclusion [Hash<Symbol, FoundryMap::Graphic>]
+    # @return [FoundryMap::Feature]
     def initialize(walls: [], graphics: {}, categories: {}, exclusion: {})
       @walls      = Array(walls)
       @graphics   = (graphics || {}).transform_keys(&:to_sym)
@@ -42,6 +53,7 @@ module FoundryMap
     end
 
     # Convenience: category bitmap dimensions (or nil if none provided)
+    # @return [Array(Integer, Integer), nil]
     def category_dimensions
       return nil if @categories.empty?
 
@@ -51,6 +63,7 @@ module FoundryMap
     end
 
     # Convenience: exclusion bitmap dimensions (or nil if none provided)
+    # @return [Array(Integer, Integer), nil]
     def exclusion_dimensions
       return nil if @exclusion.empty?
 
@@ -59,8 +72,13 @@ module FoundryMap
       [w, h]
     end
 
+    # @return [FoundryMap::Graphic, nil]
     def first_graphic   = @graphics.values.first
+
+    # @return [FoundryMap::Graphic, nil]
     def first_category  = @categories.values.first
+
+    # @return [FoundryMap::Graphic, nil]
     def first_exclusion = @exclusion.values.first
   end
 end

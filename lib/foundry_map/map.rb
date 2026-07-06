@@ -17,11 +17,20 @@ module FoundryMap
     CATEGORY_SCALE  = 0.1
     EXCLUSION_SCALE = 0.2
 
-    attr_reader :graphic, :categories, :exclusion
+    # @return [Hash{Symbol => FoundryMap::Graphic}, nil] main map layers
+    attr_reader :graphic
 
-    # @param graphic [Hash<Symbol, FoundryMap::Graphic>] main map layers
+    # @return [Hash{Symbol => FoundryMap::Graphic}]
+    attr_reader :categories
+
+    # @return [Hash{Symbol => FoundryMap::Graphic}]
+    attr_reader :exclusion
+
+    # @param walls [Array<FoundryMap::WallSegment>] wall segments associated with the map
+    # @param graphics [Hash<Symbol, FoundryMap::Graphic>] main map layers
     # @param categories [Hash<Symbol, FoundryMap::Graphic>] greyscale, 1/10 size of main
     # @param exclusion  [Hash<Symbol, FoundryMap::Graphic>] greyscale, 1/5 size of main
+    # @return [FoundryMap::Map]
     def initialize(walls: [], graphics: {}, categories: {}, exclusion: {})
       @walls      = Array(walls)
       @graphics   = (graphics || {}).transform_keys(&:to_sym)
@@ -42,6 +51,7 @@ module FoundryMap
     end
 
     # Category bitmap dimensions (or nil if none provided)
+    # @return [Array(Integer, Integer), nil]
     def category_dimensions
       return nil if @categories.empty?
 
@@ -51,6 +61,7 @@ module FoundryMap
     end
 
     # Exclusion bitmap dimensions (or nil if none provided)
+    # @return [Array(Integer, Integer), nil]
     def exclusion_dimensions
       return nil if @exclusion.empty?
 

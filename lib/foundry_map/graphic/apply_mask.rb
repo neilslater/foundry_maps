@@ -22,6 +22,12 @@ module FoundryMap
       end
 
       # Mutating version. Updates @image and returns self.
+      #
+      # @param graphic [String, Magick::Image, Magick::ImageList, FoundryMap::Graphic]
+      # @param use_alpha [Boolean] if true, derive mask from the mask image's alpha channel
+      # @param negate [Boolean] if true, invert mask values
+      # @param feather [Numeric] Gaussian blur sigma to soften the mask
+      # @return [self]
       def apply_mask!(graphic:, use_alpha: false, negate: false, feather: 0)
         @image = masked_image(graphic: graphic, use_alpha: use_alpha, negate: negate, feather: feather)
         self

@@ -15,13 +15,16 @@ module FoundryMap
   #     - FoundryMap::Graphic
   #
   class Graphic
+    # @return [Magick::Image] wrapped image
     attr_reader :image
 
     include ApplyMask
     include Composite
     include Rotate
 
-    # @param image [String, Magick::Image, FoundryMap::Graphic]
+    # @param image_or_graphic [String, Magick::Image, Magick::ImageList, FoundryMap::Graphic]
+    # @param clone [Boolean] whether to clone image inputs before wrapping them
+    # @return [FoundryMap::Graphic]
     def initialize(image_or_graphic, clone: true)
       @image = clone ? coerce_to_cloned_image(image_or_graphic) : coerce_to_image(image_or_graphic)
     end
@@ -34,12 +37,14 @@ module FoundryMap
 
     # Load an image from file
     # @param file_name [String]
+    # @return [FoundryMap::Graphic]
     def self.load(file_name)
       new(file_name)
     end
 
     # Write current image to a file.
     # @param file_name [String]
+    # @return [nil]
     def save(file_name)
       image.write(file_name)
       nil

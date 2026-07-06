@@ -4,6 +4,9 @@ module FoundryMap
   class Map
     # Validation routines for FoundryMap::Map
     module Validation # rubocop:disable Metrics/ModuleLength
+      # Validate layer names, values, dimensions, scales, greyscale masks, and walls.
+      #
+      # @return [void]
       def validate!
         validate_walls!
         validate_graphics!

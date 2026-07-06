@@ -21,6 +21,13 @@ module FoundryMap
       end
 
       # Mutating variant. Updates @image and returns self.
+      #
+      # @param graphic [String, Magick::Image, Magick::ImageList, FoundryMap::Graphic]
+      # @param offset [FoundryMap::Vector, Array(Integer,Integer), Hash{x:,y:}] default (0,0)
+      # @param compose [String, Symbol, Integer] default 'Over'
+      # @param opacity [Numeric] 0..100 overall opacity applied to the source before compositing
+      # @param mask [Hash,nil] forwarded to ApplyMask if included (optional)
+      # @return [self]
       def composite!(graphic:, offset: Vector.zero, compose: "Over", opacity: 100, mask: nil)
         @image = composed_image(graphic:, offset:, compose:, opacity:, mask:)
         self

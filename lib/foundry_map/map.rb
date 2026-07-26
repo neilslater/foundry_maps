@@ -10,12 +10,12 @@ module FoundryMap
     include Validation
     include IO
 
-    ALLOWED_GRAPHIC_LAYERS   = %i[base surface walls difficult top].freeze
-    ALLOWED_CATEGORY_LAYERS  = [:difficult].freeze
-    ALLOWED_EXCLUSION_LAYERS = %i[structure spacing].freeze
+    ALLOWED_GRAPHIC_LAYERS   = %i[base surface walls difficult top].freeze # Supported rendered layers.
+    ALLOWED_CATEGORY_LAYERS  = [:difficult].freeze # Supported gameplay-category masks.
+    ALLOWED_EXCLUSION_LAYERS = %i[structure spacing].freeze # Supported placement-exclusion masks.
 
-    CATEGORY_SCALE  = 0.1
-    EXCLUSION_SCALE = 0.2
+    CATEGORY_SCALE  = 0.1 # Category-mask scale relative to rendered graphics.
+    EXCLUSION_SCALE = 0.2 # Exclusion-mask scale relative to rendered graphics.
 
     # @return [Hash{Symbol => FoundryMap::Graphic}, nil] main map layers
     attr_reader :graphic

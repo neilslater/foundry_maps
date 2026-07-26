@@ -176,6 +176,55 @@ RSpec.describe FoundryMap::Feature do
     end
   end
 
+  describe "exclusion validation" do
+    let(:structure) { graphic_from_image(base_w / 5, base_h / 5, colorspace: Magick::GRAYColorspace) }
+
+    it "accepts valid exclusion layers and reports their dimensions" do
+      feature = described_class.new(graphics:, exclusion: { structure: })
+      expect(feature.exclusion_dimensions).to eq([base_w / 5, base_h / 5])
+    end
+
+    it "rejects unsupported exclusion layers" do
+      expect do
+        described_class.new(graphics:, exclusion: { fog: structure })
+      end.to raise_error(ArgumentError, /exclusion contains unsupported layers/)
+    end
+
+    it "rejects non-graphic exclusion values" do
+      expect do
+        described_class.new(graphics:, exclusion: { structure: :invalid })
+      end.to raise_error(ArgumentError, /exclusion must be a Hash/)
+    end
+
+    it "rejects inconsistent exclusion dimensions" do
+      spacing = graphic_from_image(201, 100, colorspace: Magick::GRAYColorspace)
+      expect do
+        described_class.new(graphics:, exclusion: { structure:, spacing: })
+      end.to raise_error(ArgumentError, /exclusion layer :spacing has size/)
+    end
+
+    it "rejects base dimensions not divisible by five" do
+      base = graphic_from_image(base_w + 1, base_h)
+      expect do
+        described_class.new(graphics: { surface: base }, exclusion: { structure: })
+      end.to raise_error(ArgumentError, /graphics dimensions must be divisible by 5/)
+    end
+
+    it "rejects exclusion dimensions that are not one fifth of the base" do
+      wrong = graphic_from_image(201, 100, colorspace: Magick::GRAYColorspace)
+      expect do
+        described_class.new(graphics:, exclusion: { structure: wrong })
+      end.to raise_error(ArgumentError, /exclusion dimensions/)
+    end
+
+    it "rejects non-greyscale exclusion masks" do
+      rgb = graphic_from_image(200, 100)
+      expect do
+        described_class.new(graphics:, exclusion: { structure: rgb })
+      end.to raise_error(ArgumentError, /exclusion layer :structure must be greyscale/)
+    end
+  end
+
   describe "dimension helpers when hashes are empty" do
     it "returns nil for base_dimensions if graphics are empty" do
       feature = described_class.new(walls:)
@@ -185,6 +234,11 @@ RSpec.describe FoundryMap::Feature do
     it "returns nil for category_dimensions if categories are empty" do
       feature = described_class.new(walls:, graphics:)
       expect(feature.category_dimensions).to be_nil
+    end
+
+    it "returns nil for exclusion_dimensions if exclusions are empty" do
+      feature = described_class.new(walls:, graphics:)
+      expect(feature.exclusion_dimensions).to be_nil
     end
   end
 end

@@ -1,6 +1,21 @@
 # frozen_string_literal: true
 
 RSpec.describe "FoundryMap::Graphic#composite" do
+  it "accepts an ImageMagick compose operator" do
+    background = test_graphic("composite/background.png")
+    overlay = test_graphic("composite/a_source_rgba_opaque.png")
+    result = background.composite(graphic: overlay, compose: Magick::OverCompositeOp)
+    expect(result).to be_a(FoundryMap::Graphic)
+  end
+
+  it "rejects an unknown compose operator" do
+    background = test_graphic("composite/background.png")
+    overlay = test_graphic("composite/a_source_rgba_opaque.png")
+    expect do
+      background.composite(graphic: overlay, compose: "Missing")
+    end.to raise_error(ArgumentError, /Unknown compose operator/)
+  end
+
   subject(:composite) do
     base.composite(graphic: overlay, offset: offset, compose: compose_op, opacity: opacity, mask: mask_arg)
   end

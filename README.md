@@ -1,37 +1,81 @@
 # FoundryMap
 
-Welcome to your new gem!
+FoundryMap is an experimental Ruby toolkit for generating attractive,
+deterministic battlemaps and preparing them for Foundry VTT. Its first proving
+ground is a ready-to-play forest path encounter map.
+
+The project currently provides reusable map, feature, wall, vector, and
+RMagick-backed graphics primitives. Generator and Foundry export APIs are still
+under active design.
+
+## Requirements
+
+- Ruby 3.3 or newer
+- ImageMagick 7 and `pkg-config`
+
+On macOS:
+
+```sh
+brew install imagemagick pkg-config
+```
 
 ## Installation
 
-TODO: Replace `UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG` with your gem name right after releasing it to RubyGems.org. Please do not do it earlier due to security reasons. Alternatively, replace this section with instructions to install your gem from git if you don't plan to release to RubyGems.org.
+FoundryMap has not yet been released to RubyGems. To use the current repository
+version from Bundler:
 
-Install the gem and add to the application's Gemfile by executing:
-
-```bash
-bundle add UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
-```
-
-If bundler is not being used to manage dependencies, install the gem by executing:
-
-```bash
-gem install UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
+```ruby
+gem "foundry_map", github: "neilslater/foundry_maps"
 ```
 
 ## Usage
 
-TODO: Write usage instructions here
+```ruby
+require "foundry_map"
+
+start = FoundryMap::Vector.new(100, 200)
+finish = start + [300, 0]
+
+wall = FoundryMap::WallSegment.standard(
+  c: [start.x, start.y, finish.x, finish.y]
+)
+
+map = FoundryMap::Map.new(walls: [wall])
+```
+
+`FoundryMap::Graphic` wraps `Magick::Image` and supports loading, saving,
+masking, compositing, and rotation. `FoundryMap::Map` and
+`FoundryMap::Feature` validate their graphical, category, exclusion, and wall
+layers when constructed.
 
 ## Development
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+Install dependencies and run the complete quality suite:
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+```sh
+bin/setup
+bundle exec rake
+```
 
-## Contributing
+The default Rake task runs specs with enforced line and branch coverage,
+RuboCop, Bundler Audit, YARD documentation checks, and gem package validation.
+Individual checks remain available:
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/[USERNAME]/foundry_map.
+```sh
+bundle exec rspec
+bundle exec rubocop
+bundle exec bundle-audit check --update
+bundle exec rake yard_check
+bundle exec rake package_check
+```
+
+Agents and contributors may prepare release commits, signed tags, and GitHub
+releases. Publishing with `gem push` is intentionally left to the maintainer
+because RubyGems requires MFA.
+
+See [CHANGELOG.md](CHANGELOG.md) for notable changes. Bug reports and pull
+requests are welcome at [github.com/neilslater/foundry_maps](https://github.com/neilslater/foundry_maps).
 
 ## License
 
-The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
+FoundryMap is available under the [MIT License](LICENSE.txt).

@@ -16,6 +16,21 @@ RSpec.describe "FoundryMap::Map IO" do
 
   let(:fixtures_base) { File.join(__dir__, "../../fixtures/maps/forest") }
 
+  it "rejects a base path with no graphics" do
+    Dir.mktmpdir do |tmp|
+      expect { FoundryMap::Map.load(File.join(tmp, "missing")) }.to raise_error(/No graphics found/)
+    end
+  end
+
+  it "loads an image-only map without walls" do
+    Dir.mktmpdir do |tmp|
+      base = File.join(tmp, "map")
+      graphic(100, 100).save("#{base}_graphic_base.png")
+      loaded = FoundryMap::Map.load(base)
+      expect(loaded.instance_variable_get(:@walls)).to be_empty
+    end
+  end
+
   context "loading fixtures (300x300)" do
     it "loads existing files and validates dimensions and colorspaces" do
       map = FoundryMap::Map.load(fixtures_base)

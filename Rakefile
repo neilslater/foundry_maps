@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "bundler/gem_tasks"
+require "rubygems/package"
 require "rspec/core/rake_task"
 
 RSpec::Core::RakeTask.new(:spec)
@@ -13,4 +14,33 @@ require "yard"
 
 YARD::Rake::YardocTask.new
 
-task default: %i[spec rubocop]
+desc "Fail when Ruby API objects lack YARD documentation"
+task :yard_check do
+  YARD::Registry.clear
+  YARD.parse("lib/**/*.rb")
+  documented_types = %i[class module method constant]
+  undocumented = YARD::Registry.all.select do |object|
+    public_object = object.type != :method || object.visibility == :public
+    documented = !object.docstring.empty? || !object.tags.empty?
+    documented_types.include?(object.type) && public_object && !documented
+  end
+  abort "Undocumented API:\n#{undocumented.map(&:path).sort.join("\n")}" unless undocumented.empty?
+end
+
+desc "Check bundled gems for known vulnerabilities"
+task :audit do
+  sh "bundle exec bundle-audit check --update"
+end
+
+desc "Build the gem and reject development-only packaged files"
+task package_check: :build do
+  gem_path = Dir["pkg/*.gem"].max
+  files = Gem::Package.new(gem_path).spec.files
+  forbidden = files.grep(%r{\A(?:spec|coverage|doc|docs/agent|AGENTS\.md)(?:/|\z)})
+  abort "Development files packaged:\n#{forbidden.join("\n")}" unless forbidden.empty?
+end
+
+desc "Run the complete local quality suite"
+task quality: %i[spec rubocop yard_check audit package_check]
+
+task default: :quality

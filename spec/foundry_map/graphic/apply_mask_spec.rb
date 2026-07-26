@@ -1,6 +1,12 @@
 # frozen_string_literal: true
 
 RSpec.describe "FoundryMap::Graphic#apply_mask" do
+  it "accepts nil feathering" do
+    source = test_graphic("apply_mask/a_source_rgba_opaque.png")
+    mask = test_graphic("apply_mask/f_mask_gs.png")
+    expect(source.apply_mask(graphic: mask, feather: nil)).to be_a(FoundryMap::Graphic)
+  end
+
   # Fixtures are in spec/fixtures/apply_mask/*
   #
   let(:folder) { "apply_mask" }

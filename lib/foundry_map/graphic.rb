@@ -52,13 +52,6 @@ module FoundryMap
 
     private
 
-    # Coerce value to a FoundryMap::Graphic
-    def coerce_to_graphic(value)
-      return value if value.is_a?(self.class)
-
-      self.class.new(value)
-    end
-
     # Coerce value to Magick::Image
     def coerce_to_image(value)
       case value

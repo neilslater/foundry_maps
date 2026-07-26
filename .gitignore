@@ -12,3 +12,7 @@
 
 # Mac preview thumbs
 .DS_Store
+
+# Legacy filesystem and source-control metadata
+.svn/
+Thumbs.db

@@ -9,6 +9,7 @@ module FoundryMap
     # rubocop:disable Naming/MethodParameterName
     include HashUtils
 
+    # Foundry VTT wall defaults applied before caller-provided attributes.
     DEFAULTS = {
       "move" => 20,
       "sight" => 20,

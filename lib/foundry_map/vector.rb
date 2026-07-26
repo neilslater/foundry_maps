@@ -11,7 +11,7 @@ module FoundryMap
     # @return [Float] vertical component
     attr_reader :y
 
-    DEGREES_TO_RADIANS = Math::PI / 180.0
+    DEGREES_TO_RADIANS = Math::PI / 180.0 # Conversion factor used by {#rotate}.
 
     # @param x [Numeric] horizontal component
     # @param y [Numeric] vertical component

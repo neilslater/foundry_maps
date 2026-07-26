@@ -8,6 +8,15 @@ RSpec.describe FoundryMap::WallSegment do
     it "raises if no coordinates are provided" do
       expect { described_class.new }.to raise_error(ArgumentError, /requires c:/)
     end
+
+    it "requires coordinates in the line value object" do
+      expect { described_class::Line.new }.to raise_error(ArgumentError, /You must supply/)
+    end
+
+    it "accepts symbol-keyed hashes in the line value object" do
+      line = described_class::Line.new(c_start: { x: 1, y: 2 }, c_end: { x: 3, y: 4 })
+      expect(line.c).to eq([1, 2, 3, 4])
+    end
   end
 
   describe "defaults (non-coordinate fields)" do
@@ -65,9 +74,31 @@ RSpec.describe FoundryMap::WallSegment do
       expect(seg.sight).to eq(20) # still default
     end
 
+    it "stringifies hashes nested inside arrays" do
+      segment = described_class.new(c: [1, 2, 3, 4], flags: { entries: [{ enabled: true }] })
+      expect(segment.flags).to eq("entries" => [{ "enabled" => true }])
+    end
+
     it "can accept c_start/c_end as vectors/hashes" do
       seg = described_class.new(c_start: { x: 10, y: 20 }, c_end: FoundryMap::Vector.new(30, 40))
       expect(seg.c).to eq([10, 20, 30, 40])
+    end
+
+    it "accepts array coordinate pairs and defaults missing components" do
+      expect(described_class.new(c_start: [1], c_end: [2, 3]).c).to eq([1, 0, 2, 3])
+    end
+
+    it "accepts hashes with string coordinate keys" do
+      segment = described_class.new(c_start: { "x" => 1, "y" => 2 }, c_end: { "x" => 3, "y" => 4 })
+      expect(segment.c).to eq([1, 2, 3, 4])
+    end
+
+    it "coerces scalar coordinate pairs through Vector" do
+      expect(described_class.new(c_start: 1, c_end: 2).c).to eq([0, 0, 0, 0])
+    end
+
+    it "rejects malformed Foundry coordinate arrays" do
+      expect { described_class.new(c: [1, 2]) }.to raise_error(ArgumentError, /Array of 4 numbers/)
     end
   end
 

@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
   spec.description = "Generates maps for importing to FoundryVTT."
   spec.homepage = "https://github.com/neilslater/foundry_maps"
   spec.license = "MIT"
-  spec.required_ruby_version = ">= 3.1.0"
+  spec.required_ruby_version = ">= 3.3.0"
 
   spec.metadata["allowed_push_host"] = "https://rubygems.com"
 

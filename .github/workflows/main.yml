@@ -74,5 +74,8 @@ jobs:
       - name: Enforce coverage
         run: bundle exec rspec
 
+      - name: Audit dependencies
+        run: bundle exec bundle-audit check --update
+
       - name: Build gem
         run: bundle exec rake build

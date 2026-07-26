@@ -13,4 +13,9 @@ require "yard"
 
 YARD::Rake::YardocTask.new
 
+desc "Check bundled gems for known vulnerabilities"
+task :audit do
+  sh "bundle exec bundle-audit check --update"
+end
+
 task default: %i[spec rubocop]

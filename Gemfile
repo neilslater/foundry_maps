@@ -7,6 +7,7 @@ gemspec
 
 gem "irb"
 gem "rake", "~> 13.0"
+gem "bundler-audit", "~> 0.9", require: false
 gem "rspec", "~> 3.0"
 gem "rubocop", "~> 1.21"
 gem "simplecov", "~> 0.22", require: false

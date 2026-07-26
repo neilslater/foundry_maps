@@ -14,11 +14,13 @@ Gem::Specification.new do |spec|
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.3.0"
 
-  spec.metadata["allowed_push_host"] = "https://rubygems.com"
+  spec.metadata["allowed_push_host"] = "https://rubygems.org"
 
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = "https://github.com/neilslater/foundry_maps"
-  spec.metadata["changelog_uri"] = "https://github.com/neilslater/foundry_maps"
+  spec.metadata["changelog_uri"] = "https://github.com/neilslater/foundry_maps/blob/main/CHANGELOG.md"
+  spec.metadata["documentation_uri"] = "https://rubydoc.info/gems/foundry_map"
+  spec.metadata["bug_tracker_uri"] = "https://github.com/neilslater/foundry_maps/issues"
   spec.metadata["rubygems_mfa_required"] = "true"
 
   # Specify which files should be added to the gem when it is released.
@@ -34,10 +36,6 @@ Gem::Specification.new do |spec|
   spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]
 
-  # Uncomment to register a new dependency of your gem
   spec.add_dependency "nanoid", ">= 2.0", "< 3.0"
   spec.add_dependency "rmagick", ">= 6.1"
-
-  # For more information and examples about making a new gem, check out our
-  # guide at: https://bundler.io/guides/creating_gem.html
 end

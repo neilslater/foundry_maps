@@ -24,7 +24,7 @@ jobs:
           - "4.0"
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install ImageMagick
         run: brew install imagemagick pkg-config
@@ -48,7 +48,7 @@ jobs:
     runs-on: macos-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install ImageMagick
         run: brew install imagemagick pkg-config

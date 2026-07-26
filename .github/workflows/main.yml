@@ -2,28 +2,34 @@ name: Ruby
 
 on:
   push:
-    branches: [ main ]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build:
+  specs:
+    name: Specs (Ruby ${{ matrix.ruby }})
     runs-on: macos-latest
-    name: Ruby ${{ matrix.ruby }}
     strategy:
+      fail-fast: false
       matrix:
-        ruby: ['3.4.5']
+        ruby:
+          - "3.3"
+          - "3.4"
+          - "4.0"
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install ImageMagick (Homebrew)
-        run: |
-          brew update
-          brew install imagemagick pkg-config
-          brew link --overwrite imagemagick
-          magick -version
+      - name: Install ImageMagick
+        run: brew install imagemagick pkg-config
 
-      - name: Export build env for rmagick
+      - name: Configure RMagick build
         run: |
           echo "PKG_CONFIG_PATH=$(brew --prefix)/lib/pkgconfig" >> "$GITHUB_ENV"
           echo "BUNDLE_BUILD__RMAGICK=--with-opt-dir=$(brew --prefix)" >> "$GITHUB_ENV"
@@ -35,4 +41,31 @@ jobs:
           bundler-cache: true
 
       - name: Run specs
-        run: bundle exec rake
+        run: bundle exec rspec
+
+  quality:
+    name: Quality
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ImageMagick
+        run: brew install imagemagick pkg-config
+
+      - name: Configure RMagick build
+        run: |
+          echo "PKG_CONFIG_PATH=$(brew --prefix)/lib/pkgconfig" >> "$GITHUB_ENV"
+          echo "BUNDLE_BUILD__RMAGICK=--with-opt-dir=$(brew --prefix)" >> "$GITHUB_ENV"
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+
+      - name: Run RuboCop
+        run: bundle exec rubocop
+
+      - name: Build gem
+        run: bundle exec rake build

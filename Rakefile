@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "bundler/gem_tasks"
+require "rubygems/package"
 require "rspec/core/rake_task"
 
 RSpec::Core::RakeTask.new(:spec)
@@ -31,4 +32,15 @@ task :audit do
   sh "bundle exec bundle-audit check --update"
 end
 
-task default: %i[spec rubocop]
+desc "Build the gem and reject development-only packaged files"
+task package_check: :build do
+  gem_path = Dir["pkg/*.gem"].max
+  files = Gem::Package.new(gem_path).spec.files
+  forbidden = files.grep(%r{\A(?:spec|coverage|doc|docs/agent|AGENTS\.md)(?:/|\z)})
+  abort "Development files packaged:\n#{forbidden.join("\n")}" unless forbidden.empty?
+end
+
+desc "Run the complete local quality suite"
+task quality: %i[spec rubocop yard_check audit package_check]
+
+task default: :quality

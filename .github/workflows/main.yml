@@ -68,17 +68,5 @@ jobs:
           ruby-version: "4.0"
           bundler-cache: true
 
-      - name: Run RuboCop
-        run: bundle exec rubocop
-
-      - name: Enforce coverage
-        run: bundle exec rspec
-
-      - name: Audit dependencies
-        run: bundle exec bundle-audit check --update
-
-      - name: Check API documentation
-        run: bundle exec rake yard_check
-
-      - name: Build gem
-        run: bundle exec rake build
+      - name: Run quality suite
+        run: bundle exec rake quality

@@ -2,7 +2,7 @@
 
 ## Project direction
 
-Read `docs/VISION.md` before making architectural or product-level changes. It
+Read `docs/agent/vision.md` before making architectural or product-level changes. It
 defines the intended scope, priorities, and open design questions for this gem.
 
 FoundryMap is an experimental Ruby toolkit for generating attractive, playable

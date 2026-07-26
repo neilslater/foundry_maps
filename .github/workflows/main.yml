@@ -2,7 +2,11 @@ name: Ruby
 
 on:
   push:
+    branches:
+      - main
   pull_request:
+  schedule:
+    - cron: '0 6 9 * *'
 
 permissions:
   contents: read
@@ -66,6 +70,9 @@ jobs:
 
       - name: Run RuboCop
         run: bundle exec rubocop
+
+      - name: Enforce coverage
+        run: bundle exec rspec
 
       - name: Build gem
         run: bundle exec rake build

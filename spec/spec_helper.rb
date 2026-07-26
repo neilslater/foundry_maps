@@ -3,6 +3,9 @@
 require "simplecov"
 
 SimpleCov.start do
+  enable_coverage :branch
+  primary_coverage :branch
+  minimum_coverage line: 95, branch: 95
   add_filter "/spec/"
 end
 

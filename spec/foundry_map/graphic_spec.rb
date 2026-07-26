@@ -57,6 +57,30 @@ RSpec.describe FoundryMap::Graphic do
       base.image.pixel_color(0, 0, "white")
       expect(rgb_at(graphic.image, 0, 0)).not_to eq(rgb_at(base.image, 0, 0))
     end
+
+    it "keeps a Graphic image reference when cloning is disabled" do
+      source = described_class.new(make_image)
+      expect(described_class.new(source, clone: false).image).to equal(source.image)
+    end
+
+    it "keeps an ImageList image reference when cloning is disabled" do
+      list = Magick::ImageList.new << make_image
+      expect(described_class.new(list, clone: false).image).to equal(list.first)
+    end
+
+    it "loads a path when cloning is disabled" do
+      path = File.join(__dir__, "../fixtures/composite/background.png")
+      expect(described_class.new(path, clone: false).image).to be_a(Magick::Image)
+    end
+
+    it "rejects unsupported types with and without cloning" do
+      expect { described_class.new(Object.new) }.to raise_error(ArgumentError, /Unsupported image type/)
+      expect { described_class.new(Object.new, clone: false) }.to raise_error(ArgumentError, /Unsupported image type/)
+    end
+
+    it "wraps image read errors as argument errors" do
+      expect { described_class.new("/not/a/real/image.png") }.to raise_error(ArgumentError, /Failed to read image/)
+    end
   end
 
   describe ".load and #save" do

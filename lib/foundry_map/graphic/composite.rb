@@ -97,7 +97,7 @@ module FoundryMap
       end
 
       def coerce_compose_operator(operator)
-        return operator if operator.is_a?(Integer)
+        return operator if operator.is_a?(Magick::CompositeOperator)
 
         const = "#{operator}CompositeOp"
         raise ArgumentError, "Unknown compose operator: #{operator.inspect}" unless Magick.const_defined?(const)

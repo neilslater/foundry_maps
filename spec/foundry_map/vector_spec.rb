@@ -58,6 +58,13 @@ RSpec.describe FoundryMap::Vector do
     end
   end
 
+  describe "#coerce" do
+    it "returns an unsupported left operand unchanged" do
+      object = Object.new
+      expect(vector(1, 2).coerce(object)).to eq([object, vector(1, 2)])
+    end
+  end
+
   describe "arithmetic operators" do
     let(:a) { described_class.new(3, 5) }
     let(:b) { described_class.new(2, -1) }

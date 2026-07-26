@@ -12,7 +12,3 @@
 
 # Mac preview thumbs
 .DS_Store
-
-# Agentic project documentation is managed in a separate repository.
-/AGENTS.md
-/docs/agent/

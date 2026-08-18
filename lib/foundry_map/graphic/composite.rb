@@ -5,6 +5,40 @@ module FoundryMap
     # Implementation of composite, using a single Vector offset.
     # Requires host class to provide: #image, @image, #coerce_to_cloned_image
     module Composite
+      class << self
+        # Whether the loaded ImageMagick applies Screen correctly when the source has alpha.
+        # @return [Boolean]
+        # @api private
+        def native_alpha_screen_composite?
+          return @native_alpha_screen_composite if instance_variable_defined?(:@native_alpha_screen_composite)
+
+          @native_alpha_screen_composite = detect_native_alpha_screen_composite
+        end
+
+        private
+
+        def detect_native_alpha_screen_composite
+          quantum = Magick::QuantumRange.to_f
+          base = alpha_screen_probe_image(0.25, 0.5, 0.75)
+          source = alpha_screen_probe_image(0.75, 0.25, 0.5, 0.5)
+          result = base.composite(source, 0, 0, Magick::ScreenCompositeOp)
+          actual_red = result.pixel_color(0, 0).red
+
+          # Screen(0.25, 0.75) at 50% source alpha over 0.25 yields 0.53125.
+          (actual_red - (quantum * 0.53125)).abs <= quantum / 255.0
+        ensure
+          [base, source, result].compact.each(&:destroy!)
+        end
+
+        def alpha_screen_probe_image(red, green, blue, alpha = 1.0)
+          quantum = Magick::QuantumRange.to_f
+          image = Magick::Image.new(1, 1)
+          image.alpha(Magick::ActivateAlphaChannel) if alpha < 1.0
+          image.pixel_color(0, 0, Magick::Pixel.new(red * quantum, green * quantum, blue * quantum, alpha * quantum))
+          image
+        end
+      end
+
       # Composite another image on top of this image.
       # Returns a NEW Graphic (non-mutating).
       #
@@ -74,7 +108,10 @@ module FoundryMap
       end
 
       def legacy_alpha_composite?(src, operator)
-        src.alpha? && [Magick::DifferenceCompositeOp, Magick::ScreenCompositeOp].include?(operator)
+        return false unless src.alpha?
+        return true if operator == Magick::DifferenceCompositeOp
+
+        operator == Magick::ScreenCompositeOp && !Composite.native_alpha_screen_composite?
       end
 
       def legacy_alpha_composite(base, src, vec, operator)

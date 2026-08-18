@@ -1,6 +1,53 @@
 # frozen_string_literal: true
 
 RSpec.describe "FoundryMap::Graphic#composite" do
+  describe "alpha-composite compatibility" do
+    subject(:compatibility_required) do
+      background.send(:legacy_alpha_composite?, source.image, operator)
+    end
+
+    let(:background) { test_graphic("composite/background.png") }
+    let(:source) { test_graphic("composite/g_mask_alpha.png") }
+    let(:operator) { Magick::ScreenCompositeOp }
+
+    context "with Difference" do
+      let(:operator) { Magick::DifferenceCompositeOp }
+
+      it "uses compatibility compositing without probing Screen" do
+        expect(FoundryMap::Graphic::Composite).not_to receive(:native_alpha_screen_composite?)
+        expect(compatibility_required).to be(true)
+      end
+    end
+
+    it "uses compatibility compositing for Screen when native alpha Screen is broken" do
+      allow(FoundryMap::Graphic::Composite).to receive(:native_alpha_screen_composite?).and_return(false)
+
+      expect(compatibility_required).to be(true)
+    end
+
+    it "uses native compositing for Screen when native alpha Screen is correct" do
+      allow(FoundryMap::Graphic::Composite).to receive(:native_alpha_screen_composite?).and_return(true)
+
+      expect(compatibility_required).to be(false)
+    end
+
+    context "with another operator" do
+      let(:operator) { Magick::OverCompositeOp }
+
+      it "does not use compatibility compositing" do
+        expect(compatibility_required).to be(false)
+      end
+    end
+
+    context "without source alpha" do
+      let(:source) { test_graphic("composite/d_source_rgb.png") }
+
+      it "does not use compatibility compositing" do
+        expect(compatibility_required).to be(false)
+      end
+    end
+  end
+
   it "accepts an ImageMagick compose operator" do
     background = test_graphic("composite/background.png")
     overlay = test_graphic("composite/a_source_rgba_opaque.png")
@@ -259,8 +306,6 @@ RSpec.describe "FoundryMap::Graphic#composite" do
       context "with Screen operator" do
         let(:compose_op) { "Screen" }
         let(:expected_label) { "mask_screen" }
-        # ImageMagick 7.1.2-29 changed these Screen-composite pixels slightly.
-        let(:image_match_threshold) { 0.12 }
 
         it_behaves_like "compositing images"
       end
@@ -291,7 +336,6 @@ RSpec.describe "FoundryMap::Graphic#composite" do
         let(:compose_op) { "Screen" }
         let(:opacity) { 30 }
         let(:expected_label) { "screen_op30" }
-        let(:image_match_threshold) { 0.12 }
 
         it_behaves_like "compositing images"
       end
@@ -299,7 +343,6 @@ RSpec.describe "FoundryMap::Graphic#composite" do
       context "with Screen operator" do
         let(:compose_op) { "Screen" }
         let(:expected_label) { "screen" }
-        let(:image_match_threshold) { 0.12 }
 
         it_behaves_like "compositing images"
       end

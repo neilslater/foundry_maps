@@ -47,6 +47,31 @@ jobs:
       - name: Run specs
         run: bundle exec rspec
 
+  imagemagick-compatibility:
+    name: ImageMagick ${{ matrix.imagemagick }} (Ruby 4.0)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        imagemagick:
+          - "7.1.2-27"
+          - "7.1.2-28"
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build compatibility image
+        run: |
+          docker build \
+            --build-arg RUBY_VERSION=4.0 \
+            --build-arg IMAGEMAGICK_VERSION=${{ matrix.imagemagick }} \
+            --tag foundry-map-imagemagick:${{ matrix.imagemagick }} \
+            --file .github/docker/imagemagick-compatibility.Dockerfile \
+            .
+
+      - name: Run specs
+        run: docker run --rm foundry-map-imagemagick:${{ matrix.imagemagick }}
+
   quality:
     name: Quality
     runs-on: macos-latest

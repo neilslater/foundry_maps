@@ -40,7 +40,8 @@ task package_check: :build do
   abort "Development files packaged:\n#{forbidden.join("\n")}" unless forbidden.empty?
 end
 
-desc "Run the complete local quality suite"
-task quality: %i[spec rubocop yard_check audit package_check]
+desc "Run non-spec quality checks"
+task quality: %i[rubocop yard_check audit package_check]
 
-task default: :quality
+desc "Run the complete local quality suite"
+task default: %i[spec quality]

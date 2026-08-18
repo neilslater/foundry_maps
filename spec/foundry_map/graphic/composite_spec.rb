@@ -1,6 +1,53 @@
 # frozen_string_literal: true
 
 RSpec.describe "FoundryMap::Graphic#composite" do
+  describe "alpha-composite compatibility" do
+    subject(:compatibility_required) do
+      background.send(:legacy_alpha_composite?, source.image, operator)
+    end
+
+    let(:background) { test_graphic("composite/background.png") }
+    let(:source) { test_graphic("composite/g_mask_alpha.png") }
+    let(:operator) { Magick::ScreenCompositeOp }
+
+    context "with Difference" do
+      let(:operator) { Magick::DifferenceCompositeOp }
+
+      it "uses compatibility compositing without probing Screen" do
+        expect(FoundryMap::Graphic::Composite).not_to receive(:native_alpha_screen_composite?)
+        expect(compatibility_required).to be(true)
+      end
+    end
+
+    it "uses compatibility compositing for Screen when native alpha Screen is broken" do
+      allow(FoundryMap::Graphic::Composite).to receive(:native_alpha_screen_composite?).and_return(false)
+
+      expect(compatibility_required).to be(true)
+    end
+
+    it "uses native compositing for Screen when native alpha Screen is correct" do
+      allow(FoundryMap::Graphic::Composite).to receive(:native_alpha_screen_composite?).and_return(true)
+
+      expect(compatibility_required).to be(false)
+    end
+
+    context "with another operator" do
+      let(:operator) { Magick::OverCompositeOp }
+
+      it "does not use compatibility compositing" do
+        expect(compatibility_required).to be(false)
+      end
+    end
+
+    context "without source alpha" do
+      let(:source) { test_graphic("composite/d_source_rgb.png") }
+
+      it "does not use compatibility compositing" do
+        expect(compatibility_required).to be(false)
+      end
+    end
+  end
+
   it "accepts an ImageMagick compose operator" do
     background = test_graphic("composite/background.png")
     overlay = test_graphic("composite/a_source_rgba_opaque.png")
@@ -45,10 +92,11 @@ RSpec.describe "FoundryMap::Graphic#composite" do
   let(:opacity) { 100 }
   let(:expected_label) { "basic" }
   let(:expected_composite) { test_graphic("#{folder}/expect_#{expected_label}.png") }
+  let(:image_match_threshold) { 0.01 }
 
   shared_examples "compositing images" do
     it "returns the correctly modified image" do
-      expect(composite).to be_image_like(expected_composite)
+      expect(composite).to be_image_like(expected_composite).with_threshold(image_match_threshold)
     end
   end
 

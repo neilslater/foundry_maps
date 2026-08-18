@@ -45,10 +45,11 @@ RSpec.describe "FoundryMap::Graphic#composite" do
   let(:opacity) { 100 }
   let(:expected_label) { "basic" }
   let(:expected_composite) { test_graphic("#{folder}/expect_#{expected_label}.png") }
+  let(:image_match_threshold) { 0.01 }
 
   shared_examples "compositing images" do
     it "returns the correctly modified image" do
-      expect(composite).to be_image_like(expected_composite)
+      expect(composite).to be_image_like(expected_composite).with_threshold(image_match_threshold)
     end
   end
 
@@ -258,6 +259,8 @@ RSpec.describe "FoundryMap::Graphic#composite" do
       context "with Screen operator" do
         let(:compose_op) { "Screen" }
         let(:expected_label) { "mask_screen" }
+        # ImageMagick 7.1.2-29 changed these Screen-composite pixels slightly.
+        let(:image_match_threshold) { 0.12 }
 
         it_behaves_like "compositing images"
       end
@@ -288,6 +291,7 @@ RSpec.describe "FoundryMap::Graphic#composite" do
         let(:compose_op) { "Screen" }
         let(:opacity) { 30 }
         let(:expected_label) { "screen_op30" }
+        let(:image_match_threshold) { 0.12 }
 
         it_behaves_like "compositing images"
       end
@@ -295,6 +299,7 @@ RSpec.describe "FoundryMap::Graphic#composite" do
       context "with Screen operator" do
         let(:compose_op) { "Screen" }
         let(:expected_label) { "screen" }
+        let(:image_match_threshold) { 0.12 }
 
         it_behaves_like "compositing images"
       end

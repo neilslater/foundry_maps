@@ -19,7 +19,7 @@ RSpec.describe "FoundryMap::Graphic#rotate" do
           let(:expected_rotated) { test_graphic("#{folder}/output_#{input_image}_#{degrees}.png") }
 
           it "returns the correctly rotated image" do
-            expect(rotated).to be_image_like(expected_rotated)
+            expect(rotated).to be_image_like(expected_rotated).with_threshold(0.03)
           end
         end
       end

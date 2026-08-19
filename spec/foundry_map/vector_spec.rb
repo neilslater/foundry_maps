@@ -171,4 +171,51 @@ RSpec.describe FoundryMap::Vector do
       expect(v).to be_close_vec(vector(1.0, 0.0))
     end
   end
+
+  describe "measurement operations" do
+    let(:v) { vector(3, 4) }
+
+    it "calculates magnitude and scalar division" do
+      expect(v.magnitude).to eq(5.0)
+      expect(v / 2).to be_close_vec(vector(1.5, 2.0))
+    end
+
+    it "calculates dot products with vector-like values" do
+      expect(v.dot(vector(-4, 3))).to eq(0.0)
+      expect(v.dot([2, 1])).to eq(10.0)
+      expect(v.dot({ x: 1, y: -1 })).to eq(-1.0)
+    end
+
+    it "normalizes and calculates the Cartesian perpendicular" do
+      expect(v.normalized).to be_close_vec(vector(0.6, 0.8))
+      expect(v.perpendicular).to eq(vector(-4, 3))
+    end
+
+    it "calculates point-to-point distance" do
+      expect(v.distance_to([0, 0])).to eq(5.0)
+      expect(v.distance_to({ x: 6, y: 8 })).to eq(5.0)
+    end
+
+    it "rejects zero and invalid scalar division" do
+      expect { v / 0 }.to raise_error(ArgumentError, /zero/)
+      [Float::INFINITY, Float::NAN, Complex(1, 1), "2"].each do |scalar|
+        expect { v / scalar }.to raise_error(ArgumentError, /finite/)
+      end
+    end
+
+    it "rejects normalization of a zero vector" do
+      expect { vector(0, 0).normalized }.to raise_error(ArgumentError, /zero-length/)
+    end
+
+    it "rejects non-finite vector components in every new operation" do
+      invalid = vector(Float::INFINITY, 1)
+      expect { invalid.magnitude }.to raise_error(ArgumentError, /finite/)
+      expect { invalid / 2 }.to raise_error(ArgumentError, /finite/)
+      expect { invalid.dot(v) }.to raise_error(ArgumentError, /finite/)
+      expect { v.dot(invalid) }.to raise_error(ArgumentError, /finite/)
+      expect { invalid.perpendicular }.to raise_error(ArgumentError, /finite/)
+      expect { invalid.distance_to(v) }.to raise_error(ArgumentError, /finite/)
+      expect { v.distance_to(invalid) }.to raise_error(ArgumentError, /finite/)
+    end
+  end
 end

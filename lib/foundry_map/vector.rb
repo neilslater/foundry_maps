@@ -2,7 +2,7 @@
 
 module FoundryMap
   # Minimal 2D vector with light coercion and a few conveniences.
-  class Vector
+  class Vector # rubocop:disable Metrics/ClassLength
     # It's normal for 2D vectors to have components x, y
     # rubocop:disable Naming/MethodParameterName
     # @return [Float] horizontal component
@@ -76,6 +76,64 @@ module FoundryMap
       elementwise_mul(other)
     end
 
+    # Divide both components by a finite, non-zero scalar.
+    # @param other [Numeric] divisor
+    # @return [FoundryMap::Vector] divided vector
+    # @raise [ArgumentError] if the scalar is zero or non-finite
+    def /(other)
+      divisor = finite_scalar(other, "scalar")
+      raise ArgumentError, "scalar must not be zero" if divisor.zero?
+
+      finite_vector!
+      self.class.new(x / divisor, y / divisor)
+    end
+
+    # Calculate the Euclidean magnitude.
+    # @return [Float] vector length
+    # @raise [ArgumentError] if either component is non-finite
+    def magnitude
+      finite_vector!
+      Math.hypot(x, y)
+    end
+
+    # Calculate the dot product with a vector-like value.
+    # @param other [FoundryMap::Vector, Array(Numeric, Numeric), Hash] other vector
+    # @return [Float] dot product
+    # @raise [ArgumentError] if any component is non-finite
+    def dot(other)
+      other_vector = finite_coerced_vector(other)
+      finite_vector!
+      (x * other_vector.x) + (y * other_vector.y)
+    end
+
+    # Return a unit vector in the same direction.
+    # @return [FoundryMap::Vector] normalized vector
+    # @raise [ArgumentError] if this is a zero-length or non-finite vector
+    def normalized
+      length = magnitude
+      raise ArgumentError, "cannot normalize a zero-length vector" if length.zero?
+
+      self / length
+    end
+
+    # Return the counter-clockwise Cartesian perpendicular, +[-y, x]+.
+    # @return [FoundryMap::Vector] perpendicular vector
+    # @raise [ArgumentError] if either component is non-finite
+    def perpendicular
+      finite_vector!
+      self.class.new(-y, x)
+    end
+
+    # Calculate Euclidean distance to a vector-like point.
+    # @param other [FoundryMap::Vector, Array(Numeric, Numeric), Hash] destination point
+    # @return [Float] point-to-point distance
+    # @raise [ArgumentError] if any component is non-finite
+    def distance_to(other)
+      other_vector = finite_coerced_vector(other)
+      finite_vector!
+      Math.hypot(x - other_vector.x, y - other_vector.y)
+    end
+
     # Useful helpers
     # @return [Array(Float, Float)]
     def to_a = [x, y]
@@ -115,6 +173,27 @@ module FoundryMap
     end
 
     private
+
+    def finite_scalar(value, name)
+      raise ArgumentError, "#{name} must be a finite number" unless value.is_a?(Numeric) && !value.is_a?(Complex)
+
+      scalar = value.to_f
+      raise ArgumentError, "#{name} must be a finite number" unless scalar.finite?
+
+      scalar
+    end
+
+    def finite_vector!
+      return self if x.finite? && y.finite?
+
+      raise ArgumentError, "vector components must be finite"
+    end
+
+    def finite_coerced_vector(value)
+      self.class.coerce(value).tap { |vector| vector.__send__(:finite_vector!) }
+    rescue NoMethodError, TypeError
+      raise ArgumentError, "vector components must be finite"
+    end
 
     def elementwise_mul(other)
       o = self.class.coerce(other)

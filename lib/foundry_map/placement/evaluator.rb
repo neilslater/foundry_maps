@@ -61,7 +61,7 @@ module FoundryMap
       # @param rules [FoundryMap::Placement::ConflictRules] conflict declarations
       # @param threshold [Numeric] inclusive normalized occupancy threshold
       def initialize(rules:, threshold: RasterMask::DEFAULT_THRESHOLD)
-        raise ArgumentError, "rules must be a FoundryMap::Placement::ConflictRules" unless rules.is_a?(ConflictRules)
+        raise ArgumentError, 'rules must be a FoundryMap::Placement::ConflictRules' unless rules.is_a?(ConflictRules)
 
         @rules = rules
         @threshold = validate_threshold!(threshold)
@@ -97,13 +97,13 @@ module FoundryMap
 
       def validate_threshold!(threshold)
         unless threshold.is_a?(Numeric) && !threshold.is_a?(Complex)
-          raise ArgumentError, "threshold must be a finite number in 0.0..1.0"
+          raise ArgumentError, 'threshold must be a finite number in 0.0..1.0'
         end
 
         value = threshold.to_f
         return value if value.finite? && value.between?(0.0, 1.0)
 
-        raise ArgumentError, "threshold must be a finite number in 0.0..1.0"
+        raise ArgumentError, 'threshold must be a finite number in 0.0..1.0'
       end
 
       def validate_inputs!(accumulated, candidate, offset)
@@ -111,11 +111,11 @@ module FoundryMap
         validate_candidate!(candidate)
         return if offset.is_a?(Array) && offset.length == 2 && offset.all?(Integer)
 
-        raise ArgumentError, "offset must be [Integer, Integer]"
+        raise ArgumentError, 'offset must be [Integer, Integer]'
       end
 
       def validate_accumulated!(accumulated)
-        raise ArgumentError, "accumulated must be a Hash" unless accumulated.is_a?(Hash)
+        raise ArgumentError, 'accumulated must be a Hash' unless accumulated.is_a?(Hash)
 
         validate_accumulated_layers!(accumulated)
         validate_accumulated_values!(accumulated)
@@ -132,24 +132,24 @@ module FoundryMap
       def validate_accumulated_values!(accumulated)
         return if accumulated.values.all?(RasterMask)
 
-        raise ArgumentError, "accumulated values must be FoundryMap::RasterMask instances"
+        raise ArgumentError, 'accumulated values must be FoundryMap::RasterMask instances'
       end
 
       def validate_accumulated_dimensions!(accumulated)
         dimensions = accumulated.values.map { |mask| [mask.width, mask.height] }.uniq
         return if dimensions.length == 1
 
-        raise ArgumentError, "accumulated canvases must have identical dimensions"
+        raise ArgumentError, 'accumulated canvases must have identical dimensions'
       end
 
       def validate_candidate!(candidate)
-        raise ArgumentError, "candidate must be a Hash" unless candidate.is_a?(Hash)
+        raise ArgumentError, 'candidate must be a Hash' unless candidate.is_a?(Hash)
 
         unknown = candidate.keys - @rules.layers
         raise ArgumentError, "candidate contains undeclared layers: #{unknown.inspect}" unless unknown.empty?
         return if candidate.values.all?(RasterMask)
 
-        raise ArgumentError, "candidate values must be FoundryMap::RasterMask instances"
+        raise ArgumentError, 'candidate values must be FoundryMap::RasterMask instances'
       end
 
       def find_conflicts(accumulated, candidate, offset)

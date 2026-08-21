@@ -3,8 +3,6 @@
 module FoundryMap
   # Immutable Boolean grid reduced from block means in a continuous raster mask.
   class DifficultyGrid
-    # Grid coordinates conventionally use x and y.
-    # rubocop:disable Naming/MethodParameterName
     # @return [Integer] number of grid columns
     attr_reader :width
 
@@ -18,26 +16,26 @@ module FoundryMap
     # @param threshold [Numeric] strict normalized block-mean threshold
     # @return [FoundryMap::DifficultyGrid]
     def self.reduce(mask:, block_width:, block_height:, threshold:)
-      raise ArgumentError, "mask must be a FoundryMap::RasterMask" unless mask.is_a?(RasterMask)
+      raise ArgumentError, 'mask must be a FoundryMap::RasterMask' unless mask.is_a?(RasterMask)
 
-      validate_block_dimension!(block_width, "block_width")
-      validate_block_dimension!(block_height, "block_height")
+      validate_block_dimension!(block_width, 'block_width')
+      validate_block_dimension!(block_height, 'block_height')
       normalized_threshold = validate_threshold!(threshold)
       unless (mask.width % block_width).zero? && (mask.height % block_height).zero?
-        raise ArgumentError, "mask dimensions must be divisible by block dimensions"
+        raise ArgumentError, 'mask dimensions must be divisible by block dimensions'
       end
 
       new(build_rows(mask, block_width, block_height, normalized_threshold))
     end
 
     # Test a grid coordinate.
-    # @param x [Integer] zero-based grid column
-    # @param y [Integer] zero-based grid row
+    # @param x_coordinate [Integer] zero-based grid column
+    # @param y_coordinate [Integer] zero-based grid row
     # @return [Boolean]
     # @raise [IndexError] when the coordinate is outside the grid
-    def difficult?(x, y)
-      validate_coordinates!(x, y)
-      @rows[y][x]
+    def difficult?(x_coordinate, y_coordinate)
+      validate_coordinates!(x_coordinate, y_coordinate)
+      @rows[y_coordinate][x_coordinate]
     end
 
     # Return an independently owned row-major Boolean array.
@@ -62,13 +60,13 @@ module FoundryMap
 
       def validate_threshold!(threshold)
         unless threshold.is_a?(Numeric) && !threshold.is_a?(Complex)
-          raise ArgumentError, "threshold must be a finite number in 0.0..1.0"
+          raise ArgumentError, 'threshold must be a finite number in 0.0..1.0'
         end
 
         value = threshold.to_f
         return value if value.finite? && value.between?(0.0, 1.0)
 
-        raise ArgumentError, "threshold must be a finite number in 0.0..1.0"
+        raise ArgumentError, 'threshold must be a finite number in 0.0..1.0'
       end
 
       def build_rows(mask, block_width, block_height, threshold)
@@ -101,11 +99,13 @@ module FoundryMap
 
     private
 
-    def validate_coordinates!(x, y)
-      return if x.is_a?(Integer) && y.is_a?(Integer) && x.between?(0, width - 1) && y.between?(0, height - 1)
+    def validate_coordinates!(x_coordinate, y_coordinate)
+      valid = x_coordinate.is_a?(Integer) && y_coordinate.is_a?(Integer) &&
+              x_coordinate.between?(0, width - 1) && y_coordinate.between?(0, height - 1)
+      return if valid
 
-      raise IndexError, "grid coordinate [#{x.inspect}, #{y.inspect}] is outside #{width}x#{height}"
+      raise IndexError,
+            "grid coordinate [#{x_coordinate.inspect}, #{y_coordinate.inspect}] is outside #{width}x#{height}"
     end
-    # rubocop:enable Naming/MethodParameterName
   end
 end

@@ -2,78 +2,98 @@
 
 RSpec.describe FoundryMap::PlacementTransform do
   def expect_vector(actual, x_value, y_value, epsilon: 1e-9)
-    expect(actual.x).to be_within(epsilon).of(x_value)
-    expect(actual.y).to be_within(epsilon).of(y_value)
+    expect([actual.x, actual.y]).to match([be_within(epsilon).of(x_value), be_within(epsilon).of(y_value)])
   end
 
-  it "maps the measured right-of-centre point visually counter-clockwise" do
+  def marker_image(color, degrees)
+    image = Magick::Image.new(11, 11) { |canvas| canvas.background_color = 'transparent' }
+    image.alpha(Magick::ActivateAlphaChannel)
+    image.pixel_color(8, 5, color)
+    FoundryMap::Graphic.new(image).rotate(degrees).image
+  end
+
+  def rotated_mask_marker(degrees)
+    image = marker_image('white', degrees)
+    image.colorspace = Magick::GRAYColorspace
+    brightest_mask_pixel(FoundryMap::RasterMask.new(image))
+  end
+
+  def alignment_points
+    { anchor: FoundryMap::Vector.new(5, 5), marker: FoundryMap::Vector.new(8, 5),
+      destination: FoundryMap::Vector.new(20, 20) }
+  end
+
+  def transformed_marker(points, degrees)
+    described_class.new(anchor: points[:anchor], destination: points[:destination],
+                        rotation_degrees: degrees).apply(points[:marker])
+  end
+
+  def alignment_actual(points, transformed, degrees)
+    wall = FoundryMap::WallSegment.new(c_start: points[:destination], c_end: transformed)
+    [find_brightest_pixel(marker_image('red', degrees)), rotated_mask_marker(degrees), wall.c.last(2)]
+  end
+
+  def alignment_state(degrees)
+    points = alignment_points
+    transformed = transformed_marker(points, degrees)
+    expected_local = (transformed - (points[:destination] - points[:anchor])).round.to_a
+    [alignment_actual(points, transformed, degrees), [expected_local, expected_local, transformed.round.to_a]]
+  end
+
+  def transform_point(point)
+    described_class.new(anchor: [0, 0], destination: [0, 0], rotation_degrees: 0).apply(point)
+  end
+
+  it 'maps the measured right-of-centre point visually counter-clockwise' do
     transform = described_class.new(anchor: [5, 5], destination: [5, 5], rotation_degrees: 90)
     expect_vector(transform.apply([8, 5]), 5, 2)
   end
 
-  it "accepts strict Vector, array, and symbol/string hash point shapes" do
-    expect_vector(described_class.new(anchor: FoundryMap::Vector.new(1, 1), destination: { "x" => 4, "y" => 5 },
-                                      rotation_degrees: 0).apply({ x: 2, y: 3 }), 5, 7)
-    expect_vector(described_class.new(anchor: { x: 1, "y" => 1 }, destination: [4, 5],
-                                      rotation_degrees: 0.0).apply(FoundryMap::Vector.new(2, 3)), 5, 7)
+  it 'accepts strict Vector, array, and symbol/string hash point shapes' do
+    first = described_class.new(anchor: FoundryMap::Vector.new(1, 1), destination: { 'x' => 4, 'y' => 5 },
+                                rotation_degrees: 0).apply({ x: 2, y: 3 })
+    second = described_class.new(anchor: { x: 1, 'y' => 1 }, destination: [4, 5],
+                                 rotation_degrees: 0.0).apply(FoundryMap::Vector.new(2, 3))
+    expect([first, second]).to eq([FoundryMap::Vector.new(5, 7), FoundryMap::Vector.new(5, 7)])
   end
 
-  it "keeps graphic, mask, transformed point, and wall endpoint aligned at cardinal rotations" do
-    anchor = FoundryMap::Vector.new(5, 5)
-    local_marker = FoundryMap::Vector.new(8, 5)
-    destination = FoundryMap::Vector.new(20, 20)
-
-    graphic_image = Magick::Image.new(11, 11) { |canvas| canvas.background_color = "transparent" }
-    graphic_image.alpha(Magick::ActivateAlphaChannel)
-    graphic_image.pixel_color(local_marker.x, local_marker.y, "red")
-    mask_image = Magick::Image.new(11, 11) { |canvas| canvas.background_color = "transparent" }
-    mask_image.alpha(Magick::ActivateAlphaChannel)
-    mask_image.pixel_color(local_marker.x, local_marker.y, "white")
-    mask_image.colorspace = Magick::GRAYColorspace
-
-    [0, 90, 180, 270].each do |degrees|
-      transform = described_class.new(anchor:, destination:, rotation_degrees: degrees)
-      transformed = transform.apply(local_marker)
-      top_left = destination - anchor
-
-      rotated_graphic = FoundryMap::Graphic.new(graphic_image).rotate(degrees).image
-      graphic_marker = find_brightest_pixel(rotated_graphic)
-      rotated_mask_image = FoundryMap::Graphic.new(mask_image).rotate(degrees).image
-      rotated_mask_image.colorspace = Magick::GRAYColorspace
-      rotated_mask = FoundryMap::RasterMask.new(rotated_mask_image)
-      mask_marker = brightest_mask_pixel(rotated_mask)
-      wall = FoundryMap::WallSegment.new(c_start: destination, c_end: transformed)
-
-      expected_local = (transformed - top_left).round.to_a
-      expect(graphic_marker).to eq(expected_local)
-      expect(mask_marker).to eq(expected_local)
-      expect(wall.c.last(2)).to eq(transformed.round.to_a)
+  [0, 90, 180, 270].each do |degrees|
+    it "keeps graphic, mask, point, and wall aligned at #{degrees} degrees" do
+      actual, expected = alignment_state(degrees)
+      expect(actual).to eq(expected)
     end
   end
 
-  it "does not round transformed coordinates" do
+  it 'does not round transformed coordinates' do
     transform = described_class.new(anchor: [0, 0], destination: [0.25, 0.75], rotation_degrees: 45)
     result = transform.apply([1, 0])
-    expect(result.x).not_to eq(result.x.round)
-    expect(result.y).not_to eq(result.y.round)
+    expect([result.x == result.x.round, result.y == result.y.round]).to eq([false, false])
   end
 
-  it "rejects unsupported, incomplete, non-numeric, and non-finite points" do
-    invalid_points = [nil, 1, [1], [1, 2, 3], [1, "2"], { x: 1 }, { y: 2 },
-                      { x: Float::INFINITY, y: 1 }, { "x" => 1, "y" => Float::NAN }]
+  it 'rejects unsupported, incomplete, non-numeric, and non-finite anchors' do
+    invalid_points = [nil, 1, [1], [1, 2, 3], [1, '2'], { x: 1 }, { y: 2 },
+                      { x: Float::INFINITY, y: 1 }, { 'x' => 1, 'y' => Float::NAN }]
     invalid_points.each do |point|
       expect { described_class.new(anchor: point, destination: [0, 0], rotation_degrees: 0) }
         .to raise_error(ArgumentError, /anchor/)
-      expect do
-        described_class.new(anchor: [0, 0], destination: [0, 0], rotation_degrees: 0).apply(point)
-      end.to raise_error(ArgumentError, /point/)
     end
   end
 
-  it "rejects invalid destinations and rotation angles" do
+  it 'rejects unsupported, incomplete, non-numeric, and non-finite applied points' do
+    invalid_points = [nil, 1, [1], [1, 2, 3], [1, '2'], { x: 1 }, { y: 2 },
+                      { x: Float::INFINITY, y: 1 }, { 'x' => 1, 'y' => Float::NAN }]
+    invalid_points.each do |point|
+      expect { transform_point(point) }.to raise_error(ArgumentError, /point/)
+    end
+  end
+
+  it 'rejects invalid destinations' do
     expect { described_class.new(anchor: [0, 0], destination: Object.new, rotation_degrees: 0) }
       .to raise_error(ArgumentError, /destination/)
-    [Float::INFINITY, Float::NAN, Complex(1, 0), "90"].each do |rotation_degrees|
+  end
+
+  it 'rejects invalid rotation angles' do
+    [Float::INFINITY, Float::NAN, Complex(1, 0), '90'].each do |rotation_degrees|
       expect { described_class.new(anchor: [0, 0], destination: [0, 0], rotation_degrees:) }
         .to raise_error(ArgumentError, /rotation_degrees/)
     end

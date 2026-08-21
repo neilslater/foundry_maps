@@ -2,9 +2,7 @@
 
 module FoundryMap
   # Minimal 2D vector with light coercion and a few conveniences.
-  class Vector # rubocop:disable Metrics/ClassLength
-    # It's normal for 2D vectors to have components x, y
-    # rubocop:disable Naming/MethodParameterName
+  class Vector
     # @return [Float] horizontal component
     attr_reader :x
 
@@ -13,12 +11,12 @@ module FoundryMap
 
     DEGREES_TO_RADIANS = Math::PI / 180.0 # Conversion factor used by {#rotate}.
 
-    # @param x [Numeric] horizontal component
-    # @param y [Numeric] vertical component
+    # @param x_component [Numeric] horizontal component
+    # @param y_component [Numeric] vertical component
     # @return [FoundryMap::Vector]
-    def initialize(x = 0.0, y = 0.0)
-      @x = x.to_f
-      @y = y.to_f
+    def initialize(x_component = 0.0, y_component = 0.0)
+      @x = x_component.to_f
+      @y = y_component.to_f
       freeze
     end
 
@@ -57,15 +55,15 @@ module FoundryMap
     # @param other [FoundryMap::Vector, Array(Numeric, Numeric), Hash] vector-like value to add
     # @return [FoundryMap::Vector]
     def +(other)
-      o = self.class.coerce(other)
-      self.class.new(x + o.x, y + o.y)
+      other_vector = self.class.coerce(other)
+      self.class.new(x + other_vector.x, y + other_vector.y)
     end
 
     # @param other [FoundryMap::Vector, Array(Numeric, Numeric), Hash] vector-like value to subtract
     # @return [FoundryMap::Vector]
     def -(other)
-      o = self.class.coerce(other)
-      self.class.new(x - o.x, y - o.y)
+      other_vector = self.class.coerce(other)
+      self.class.new(x - other_vector.x, y - other_vector.y)
     end
 
     # @param other [Numeric, FoundryMap::Vector, Array(Numeric, Numeric), Hash] scalar or vector-like value
@@ -81,8 +79,8 @@ module FoundryMap
     # @return [FoundryMap::Vector] divided vector
     # @raise [ArgumentError] if the scalar is zero or non-finite
     def /(other)
-      divisor = finite_scalar(other, "scalar")
-      raise ArgumentError, "scalar must not be zero" if divisor.zero?
+      divisor = finite_scalar(other, 'scalar')
+      raise ArgumentError, 'scalar must not be zero' if divisor.zero?
 
       finite_vector!
       self.class.new(x / divisor, y / divisor)
@@ -111,7 +109,7 @@ module FoundryMap
     # @raise [ArgumentError] if this is a zero-length or non-finite vector
     def normalized
       length = magnitude
-      raise ArgumentError, "cannot normalize a zero-length vector" if length.zero?
+      raise ArgumentError, 'cannot normalize a zero-length vector' if length.zero?
 
       self / length
     end
@@ -144,8 +142,8 @@ module FoundryMap
     # @param other [Object] value to compare
     # @return [Boolean]
     def ==(other)
-      o = self.class.coerce(other)
-      x == o.x && y == o.y
+      other_vector = self.class.coerce(other)
+      x == other_vector.x && y == other_vector.y
     rescue StandardError
       false
     end
@@ -171,34 +169,7 @@ module FoundryMap
 
       self.class.new((x * cos) - (y * sin), (x * sin) + (y * cos))
     end
-
-    private
-
-    def finite_scalar(value, name)
-      raise ArgumentError, "#{name} must be a finite number" unless value.is_a?(Numeric) && !value.is_a?(Complex)
-
-      scalar = value.to_f
-      raise ArgumentError, "#{name} must be a finite number" unless scalar.finite?
-
-      scalar
-    end
-
-    def finite_vector!
-      return self if x.finite? && y.finite?
-
-      raise ArgumentError, "vector components must be finite"
-    end
-
-    def finite_coerced_vector(value)
-      self.class.coerce(value).tap { |vector| vector.__send__(:finite_vector!) }
-    rescue NoMethodError, TypeError
-      raise ArgumentError, "vector components must be finite"
-    end
-
-    def elementwise_mul(other)
-      o = self.class.coerce(other)
-      self.class.new(x * o.x, y * o.y)
-    end
-    # rubocop:enable Naming/MethodParameterName
   end
 end
+
+require_relative 'vector/validation'

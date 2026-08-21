@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require_relative "feature/validation"
-require_relative "feature/io"
+require_relative 'feature/validation'
+require_relative 'feature/io'
 
 module FoundryMap
   # A map feature is any kind of object, ground texture, wall etc that can be placed onto a map.

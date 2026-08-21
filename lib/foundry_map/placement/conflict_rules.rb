@@ -38,9 +38,9 @@ module FoundryMap
 
       def validate_layers(layers)
         unless layers.is_a?(Array) && layers.all? { |layer| layer.is_a?(String) && !layer.empty? }
-          raise ArgumentError, "layers must be an Array of non-empty Strings"
+          raise ArgumentError, 'layers must be an Array of non-empty Strings'
         end
-        raise ArgumentError, "layers must not contain duplicates" unless layers.uniq.length == layers.length
+        raise ArgumentError, 'layers must not contain duplicates' unless layers.uniq.length == layers.length
 
         layers
       end
@@ -55,7 +55,7 @@ module FoundryMap
       def validate_pair_shapes!(pairs)
         return if pairs.is_a?(Array) && pairs.all? { |pair| valid_pair_shape?(pair) }
 
-        raise ArgumentError, "disallow_overlap must contain two-layer String pairs"
+        raise ArgumentError, 'disallow_overlap must contain two-layer String pairs'
       end
 
       def validate_pair_layers!(pairs)
@@ -69,11 +69,11 @@ module FoundryMap
         canonical_pairs = pairs.map(&:sort)
         return if canonical_pairs.uniq.length == canonical_pairs.length
 
-        raise ArgumentError, "disallow_overlap must not contain duplicate unordered pairs"
+        raise ArgumentError, 'disallow_overlap must not contain duplicate unordered pairs'
       end
 
       def valid_pair_shape?(pair)
-        pair.is_a?(Array) && pair.length == 2 && pair.all? { |layer| layer.is_a?(String) }
+        pair.is_a?(Array) && pair.length == 2 && pair.all?(String)
       end
 
       def validate_query_layer!(layer)

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require_relative "map/validation"
-require_relative "map/io"
+require_relative 'map/validation'
+require_relative 'map/io'
 
 module FoundryMap
   # A Map aggregates layer graphics plus auxiliary masks used for placement logic.

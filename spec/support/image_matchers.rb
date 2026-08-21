@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+# Namespace documenting the custom image-matcher support loaded below.
+module ImageMatcherSupport; end
+
 RSpec::Matchers.define :be_image_like do |expected|
   match do |actual|
     @threshold = @threshold.nil? ? 0.01 : validated_threshold(@threshold)
@@ -49,13 +52,13 @@ RSpec::Matchers.define :be_image_like do |expected|
 
   def validated_threshold(value)
     unless value.is_a?(Numeric) && !value.is_a?(Complex)
-      raise ArgumentError, "image threshold must be a finite number in 0.0..1.0"
+      raise ArgumentError, 'image threshold must be a finite number in 0.0..1.0'
     end
 
     threshold = value.to_f
     return threshold if threshold.finite? && threshold.between?(0.0, 1.0)
 
-    raise ArgumentError, "image threshold must be a finite number in 0.0..1.0"
+    raise ArgumentError, 'image threshold must be a finite number in 0.0..1.0'
   end
 
   def normalized_image(value)
@@ -90,7 +93,7 @@ RSpec::Matchers.define :be_image_like do |expected|
   end
 
   def rgba_channels(image)
-    rgb = image.export_pixels(0, 0, image.columns, image.rows, "RGB")
+    rgb = image.export_pixels(0, 0, image.columns, image.rows, 'RGB')
     rgb_channels(rgb) << alpha_channel(image)
   end
 
@@ -105,7 +108,7 @@ RSpec::Matchers.define :be_image_like do |expected|
   end
 
   def alpha_channel(image)
-    return image.export_pixels(0, 0, image.columns, image.rows, "A") if image.alpha?
+    return image.export_pixels(0, 0, image.columns, image.rows, 'A') if image.alpha?
 
     Array.new(image.columns * image.rows, Magick::QuantumRange)
   end
@@ -122,6 +125,6 @@ RSpec::Matchers.define :be_image_like do |expected|
   end
 
   def formatted_rmse
-    %i[total red green blue alpha].map { |name| "#{name}=#{@rmse.fetch(name).round(6)}" }.join(", ")
+    %i[total red green blue alpha].map { |name| "#{name}=#{@rmse.fetch(name).round(6)}" }.join(', ')
   end
 end

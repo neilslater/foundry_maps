@@ -8,9 +8,9 @@ module FoundryMap
     # @param rotation_degrees [Numeric] visual counter-clockwise image-space rotation
     # @raise [ArgumentError] when a point shape or finite numeric value is invalid
     def initialize(anchor:, destination:, rotation_degrees:)
-      @anchor = coerce_point(anchor, "anchor")
-      @destination = coerce_point(destination, "destination")
-      @rotation_degrees = finite_number(rotation_degrees, "rotation_degrees")
+      @anchor = coerce_point(anchor, 'anchor')
+      @destination = coerce_point(destination, 'destination')
+      @rotation_degrees = finite_number(rotation_degrees, 'rotation_degrees')
       freeze
     end
 
@@ -18,7 +18,7 @@ module FoundryMap
     # @param point [FoundryMap::Vector, Array, Hash] local point
     # @return [FoundryMap::Vector] transformed point
     def apply(point)
-      local_point = coerce_point(point, "point")
+      local_point = coerce_point(point, 'point')
       @destination + (local_point - @anchor).rotate(-@rotation_degrees)
     end
 
@@ -42,11 +42,11 @@ module FoundryMap
     end
 
     def hash_components(hash)
-      x_present = hash.key?(:x) || hash.key?("x")
-      y_present = hash.key?(:y) || hash.key?("y")
+      x_present = hash.key?(:x) || hash.key?('x')
+      y_present = hash.key?(:y) || hash.key?('y')
       return unless x_present && y_present
 
-      [hash.key?(:x) ? hash[:x] : hash["x"], hash.key?(:y) ? hash[:y] : hash["y"]]
+      [hash.key?(:x) ? hash[:x] : hash['x'], hash.key?(:y) ? hash[:y] : hash['y']]
     end
 
     def finite_number(value, name)

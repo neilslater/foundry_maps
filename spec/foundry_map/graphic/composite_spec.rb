@@ -1,351 +1,156 @@
 # frozen_string_literal: true
 
-RSpec.describe "FoundryMap::Graphic#composite" do
-  describe "alpha-composite compatibility" do
+RSpec.describe FoundryMap::Graphic, '#composite' do
+  def composite_case(options)
+    background.composite(
+      graphic: public_send(options.fetch(:overlay, :rgba_trans)),
+      offset: options.fetch(:offset, FoundryMap::Vector.zero),
+      compose: options.fetch(:compose, 'Over'),
+      opacity: options.fetch(:opacity, 100),
+      mask: composite_mask(options)
+    )
+  end
+
+  def composite_mask(options)
+    mask_name = options.fetch(:mask, :mask_gs_png)
+    return unless mask_name
+
+    { graphic: public_send(mask_name) }.merge(options.fetch(:mask_options, {}))
+  end
+
+  def image_match_threshold = 0.01
+  def mask_alpha = test_graphic("#{folder}/g_mask_alpha.png")
+  def mask_gs_png = test_graphic("#{folder}/f_mask_gs.png")
+  def mask_gs_jpg = test_graphic("#{folder}/e_mask_gs.jpg")
+  def rgba_trans = test_graphic("#{folder}/b_source_rgba_trans.png")
+  def rgba_opaque = test_graphic("#{folder}/a_source_rgba_opaque.png")
+  def background = test_graphic("#{folder}/background.png")
+  def folder = 'composite'
+
+  describe 'alpha-composite compatibility' do
     subject(:compatibility_required) do
       background.send(:legacy_alpha_composite?, source.image, operator)
     end
 
-    let(:background) { test_graphic("composite/background.png") }
-    let(:source) { test_graphic("composite/g_mask_alpha.png") }
+    let(:background) { test_graphic('composite/background.png') }
+    let(:source) { test_graphic('composite/g_mask_alpha.png') }
     let(:operator) { Magick::ScreenCompositeOp }
 
-    context "with Difference" do
+    context 'with Difference' do
       let(:operator) { Magick::DifferenceCompositeOp }
 
-      it "uses compatibility compositing without probing Screen" do
-        expect(FoundryMap::Graphic::Composite).not_to receive(:native_alpha_screen_composite?)
+      it 'uses compatibility compositing without probing Screen' do
+        allow(FoundryMap::Graphic::Composite).to receive(:native_alpha_screen_composite?).and_raise('Screen probe')
         expect(compatibility_required).to be(true)
       end
     end
 
-    it "uses compatibility compositing for Screen when native alpha Screen is broken" do
+    it 'uses compatibility compositing for Screen when native alpha Screen is broken' do
       allow(FoundryMap::Graphic::Composite).to receive(:native_alpha_screen_composite?).and_return(false)
 
       expect(compatibility_required).to be(true)
     end
 
-    it "uses native compositing for Screen when native alpha Screen is correct" do
+    it 'uses native compositing for Screen when native alpha Screen is correct' do
       allow(FoundryMap::Graphic::Composite).to receive(:native_alpha_screen_composite?).and_return(true)
 
       expect(compatibility_required).to be(false)
     end
 
-    context "with another operator" do
+    context 'with another operator' do
       let(:operator) { Magick::OverCompositeOp }
 
-      it "does not use compatibility compositing" do
+      it 'does not use compatibility compositing' do
         expect(compatibility_required).to be(false)
       end
     end
 
-    context "without source alpha" do
-      let(:source) { test_graphic("composite/d_source_rgb.png") }
+    context 'without source alpha' do
+      let(:source) { test_graphic('composite/d_source_rgb.png') }
 
-      it "does not use compatibility compositing" do
+      it 'does not use compatibility compositing' do
         expect(compatibility_required).to be(false)
       end
     end
   end
 
-  it "accepts an ImageMagick compose operator" do
-    background = test_graphic("composite/background.png")
-    overlay = test_graphic("composite/a_source_rgba_opaque.png")
+  it 'accepts an ImageMagick compose operator' do
+    background = test_graphic('composite/background.png')
+    overlay = test_graphic('composite/a_source_rgba_opaque.png')
     result = background.composite(graphic: overlay, compose: Magick::OverCompositeOp)
-    expect(result).to be_a(FoundryMap::Graphic)
+    expect(result).to be_a(described_class)
   end
 
-  it "rejects an unknown compose operator" do
-    background = test_graphic("composite/background.png")
-    overlay = test_graphic("composite/a_source_rgba_opaque.png")
+  it 'rejects an unknown compose operator' do
+    background = test_graphic('composite/background.png')
+    overlay = test_graphic('composite/a_source_rgba_opaque.png')
     expect do
-      background.composite(graphic: overlay, compose: "Missing")
+      background.composite(graphic: overlay, compose: 'Missing')
     end.to raise_error(ArgumentError, /Unknown compose operator/)
   end
 
-  subject(:composite) do
-    base.composite(graphic: overlay, offset: offset, compose: compose_op, opacity: opacity, mask: mask_arg)
-  end
-
-  # Fixtures are in spec/fixtures/composite/*
-  #
-  let(:folder) { "composite" }
-
-  # Mirrors the original %graphic_of roles
-  let(:background) { test_graphic("#{folder}/background.png") }
-  let(:rgba_opaque)  { test_graphic("#{folder}/a_source_rgba_opaque.png") }
-  let(:rgba_trans) { test_graphic("#{folder}/b_source_rgba_trans.png") }
-  let(:rgb_jpg)  { test_graphic("#{folder}/c_source_rgb.jpg") }
-  let(:rgb_png)  { test_graphic("#{folder}/d_source_rgb.png") }
-  let(:mask_gs_jpg) { test_graphic("#{folder}/e_mask_gs.jpg") }
-  let(:mask_gs_png) { test_graphic("#{folder}/f_mask_gs.png") }
-  let(:mask_alpha)  { test_graphic("#{folder}/g_mask_alpha.png") }
-
-  # Defaults
-  let(:base) { background }
-  let(:overlay) { rgba_trans }
-  let(:offset) { FoundryMap::Vector.zero }
-  let(:compose_op) { "Over" }
-  let(:mask_image) { mask_gs_png }
-  let(:mask_options) { {} }
-  let(:mask_arg) { mask_image ? { graphic: mask_image }.merge(mask_options) : nil }
-  let(:opacity) { 100 }
-  let(:expected_label) { "basic" }
-  let(:expected_composite) { test_graphic("#{folder}/expect_#{expected_label}.png") }
-  let(:image_match_threshold) { 0.01 }
-
-  shared_examples "compositing images" do
-    it "returns the correctly modified image" do
-      expect(composite).to be_image_like(expected_composite).with_threshold(image_match_threshold)
-    end
-  end
-
-  context "with RGBA overlay" do
-    # The default overlay
-    context "masked with greyscale PNG" do
-      # The default mask_image
-      it_behaves_like "compositing images"
-
-      context "with feathering applied" do
-        let(:mask_options) { { feather: 10 } }
-        let(:expected_label) { "feathered" }
-
-        it_behaves_like "compositing images"
-      end
-
-      context "with negated mask" do
-        let(:mask_options) { { negate: true } }
-        let(:expected_label) { "negate" }
-
-        it_behaves_like "compositing images"
-      end
-
-      context "with Difference operator" do
-        let(:compose_op) { "Difference" }
-        let(:mask_options) { { negate: true } }
-        let(:expected_label) { "masked_diff" }
-
-        it_behaves_like "compositing images"
-      end
-
-      context "with Multiply operator" do
-        let(:compose_op) { "Multiply" }
-        let(:mask_options) { { negate: true } }
-        let(:expected_label) { "masked_mult" }
-
-        it_behaves_like "compositing images"
-      end
-
-      context "with 70% opacity" do
-        let(:opacity) { 70 }
-        let(:expected_label) { "basic_op70" }
-
-        it_behaves_like "compositing images"
-      end
-
-      context "with 60% opacity, negated mask, Difference operator" do
-        let(:opacity) { 60 }
-        let(:compose_op) { "Difference" }
-        let(:mask_options) { { negate: true } }
-        let(:expected_label) { "masked_diff_op60" }
-
-        it_behaves_like "compositing images"
-      end
-    end
-
-    context "masked with greyscale JPEG" do
-      let(:mask_image) { mask_gs_jpg }
-
-      it_behaves_like "compositing images"
-
-      context "with feathering applied" do
-        let(:mask_options) { { feather: 10 } }
-        let(:expected_label) { "feathered" }
-
-        it_behaves_like "compositing images"
-      end
-
-      context "with negated mask" do
-        let(:mask_options) { { negate: true } }
-        let(:expected_label) { "negate" }
-
-        it_behaves_like "compositing images"
-      end
-
-      context "with Difference operator" do
-        let(:compose_op) { "Difference" }
-        let(:mask_options) { { negate: true } }
-        let(:expected_label) { "masked_diff" }
-
-        it_behaves_like "compositing images"
-      end
-
-      context "with Multiply operator" do
-        let(:compose_op) { "Multiply" }
-        let(:mask_options) { { negate: true } }
-        let(:expected_label) { "masked_mult" }
-
-        it_behaves_like "compositing images"
-      end
-    end
-
-    context "masked using alpha channel of PNG" do
-      let(:mask_image) { mask_alpha }
-      let(:mask_options) { { use_alpha: true } }
-
-      it_behaves_like "compositing images"
-
-      context "with feathering applied" do
-        let(:mask_options) { { use_alpha: true, feather: 10 } }
-        let(:expected_label) { "feathered" }
-
-        it_behaves_like "compositing images"
-      end
-
-      context "with negated mask" do
-        let(:mask_options) { { use_alpha: true, negate: true } }
-        let(:expected_label) { "negate" }
-
-        it_behaves_like "compositing images"
-      end
-
-      context "with Difference operator" do
-        let(:compose_op) { "Difference" }
-        let(:mask_options) { { use_alpha: true, negate: true } }
-        let(:expected_label) { "masked_diff" }
-
-        it_behaves_like "compositing images"
-      end
-
-      context "with Multiply operator" do
-        let(:compose_op) { "Multiply" }
-        let(:mask_options) { { use_alpha: true, negate: true } }
-        let(:expected_label) { "masked_mult" }
-
-        it_behaves_like "compositing images"
-      end
-
-      context "with 50% opacity and feathering" do
-        let(:opacity) { 50 }
-        let(:mask_options) { { feather: 10, use_alpha: true } }
-        let(:expected_label) { "feathered_op50" }
-
-        it_behaves_like "compositing images"
-      end
-    end
-
-    context "without a mask" do
-      let(:mask_image) { nil }
-
-      context "with Multiply operator" do
-        let(:compose_op) { "Multiply" }
-        let(:expected_label) { "mult" }
-
-        it_behaves_like "compositing images"
-      end
-    end
-  end
-
-  context "with RGBA opaque overlay" do
-    let(:overlay) { rgba_opaque }
-
-    context "masked with greyscale PNG" do
-      # The default mask_image
-      context "with an offset" do
-        let(:offset) { FoundryMap::Vector.new(25, 50) }
-        let(:expected_label) { "offset" }
-
-        it_behaves_like "compositing images"
-      end
-    end
-
-    context "masked with greyscale JPEG" do
-      let(:mask_image) { mask_gs_jpg }
-
-      context "with an offset" do
-        let(:offset) { FoundryMap::Vector.new(25, 50) }
-        let(:expected_label) { "offset" }
-
-        it_behaves_like "compositing images"
-      end
-    end
-
-    context "masked using alpha channel of PNG" do
-      let(:mask_image) { mask_alpha }
-      let(:mask_options) { { use_alpha: true } }
-
-      context "with an offset" do
-        let(:offset) { FoundryMap::Vector.new(25, 50) }
-        let(:expected_label) { "offset" }
-
-        it_behaves_like "compositing images"
-      end
-    end
-
-    context "without a mask image" do
-      let(:mask_image) { nil }
-
-      context "with 50% opacity" do
-        let(:opacity) { 50 }
-        let(:expected_label) { "mix_op50" }
-
-        it_behaves_like "compositing images"
-      end
-    end
-  end
-
-  context "with greyscale PNG overlay" do
-    let(:overlay) { mask_gs_png }
-
-    context "with overlay used as a mask (self-masking)" do
-      let(:mask_image) { mask_gs_png }
-      let(:expected_label) { "self_mask" }
-
-      it_behaves_like "compositing images"
-
-      context "with Screen operator" do
-        let(:compose_op) { "Screen" }
-        let(:expected_label) { "mask_screen" }
-
-        it_behaves_like "compositing images"
-      end
-    end
-
-    context "without a mask image" do
-      let(:mask_image) { nil }
-
-      context "with Screen operator" do
-        let(:compose_op) { "Screen" }
-        let(:expected_label) { "screen" }
-
-        it_behaves_like "compositing images"
-      end
-    end
-  end
-
-  context "with alpha PNG overlay" do
-    let(:overlay) { mask_alpha }
-
-    context "without a mask image" do
-      let(:mask_image) { nil }
-      let(:expected_label) { "alpha" }
-
-      it_behaves_like "compositing images"
-
-      context "with 30% opacity and Screen operator" do
-        let(:compose_op) { "Screen" }
-        let(:opacity) { 30 }
-        let(:expected_label) { "screen_op30" }
-
-        it_behaves_like "compositing images"
-      end
-
-      context "with Screen operator" do
-        let(:compose_op) { "Screen" }
-        let(:expected_label) { "screen" }
-
-        it_behaves_like "compositing images"
-      end
+  composite_cases = [
+    ['composites translucent RGBA through a greyscale PNG mask', { expected: 'basic' }],
+    ['feathers a greyscale PNG mask', { expected: 'feathered', mask_options: { feather: 10 } }],
+    ['negates a greyscale PNG mask', { expected: 'negate', mask_options: { negate: true } }],
+    ['applies Difference through a negated PNG mask',
+     { expected: 'masked_diff', compose: 'Difference', mask_options: { negate: true } }],
+    ['applies Multiply through a negated PNG mask',
+     { expected: 'masked_mult', compose: 'Multiply', mask_options: { negate: true } }],
+    ['applies 70% opacity through a PNG mask', { expected: 'basic_op70', opacity: 70 }],
+    ['combines 60% opacity, Difference, and a negated mask',
+     { expected: 'masked_diff_op60', opacity: 60, compose: 'Difference', mask_options: { negate: true } }],
+    ['composites through a greyscale JPEG mask', { expected: 'basic', mask: :mask_gs_jpg }],
+    ['feathers a greyscale JPEG mask',
+     { expected: 'feathered', mask: :mask_gs_jpg, mask_options: { feather: 10 } }],
+    ['negates a greyscale JPEG mask',
+     { expected: 'negate', mask: :mask_gs_jpg, mask_options: { negate: true } }],
+    ['applies Difference through a negated JPEG mask',
+     { expected: 'masked_diff', mask: :mask_gs_jpg, compose: 'Difference', mask_options: { negate: true } }],
+    ['applies Multiply through a negated JPEG mask',
+     { expected: 'masked_mult', mask: :mask_gs_jpg, compose: 'Multiply', mask_options: { negate: true } }],
+    ['uses a PNG alpha channel as a mask',
+     { expected: 'basic', mask: :mask_alpha, mask_options: { use_alpha: true } }],
+    ['feathers a PNG alpha-channel mask',
+     { expected: 'feathered', mask: :mask_alpha, mask_options: { use_alpha: true, feather: 10 } }],
+    ['negates a PNG alpha-channel mask',
+     { expected: 'negate', mask: :mask_alpha, mask_options: { use_alpha: true, negate: true } }],
+    ['applies Difference through a negated alpha-channel mask',
+     { expected: 'masked_diff', mask: :mask_alpha, compose: 'Difference',
+       mask_options: { use_alpha: true, negate: true } }],
+    ['applies Multiply through a negated alpha-channel mask',
+     { expected: 'masked_mult', mask: :mask_alpha, compose: 'Multiply',
+       mask_options: { use_alpha: true, negate: true } }],
+    ['combines 50% opacity and feathering on an alpha-channel mask',
+     { expected: 'feathered_op50', mask: :mask_alpha, opacity: 50,
+       mask_options: { feather: 10, use_alpha: true } }],
+    ['applies Multiply without a mask', { expected: 'mult', mask: nil, compose: 'Multiply' }],
+    ['offsets an opaque overlay through a PNG mask',
+     { expected: 'offset', overlay: :rgba_opaque, offset: FoundryMap::Vector.new(25, 50) }],
+    ['offsets an opaque overlay through a JPEG mask',
+     { expected: 'offset', overlay: :rgba_opaque, mask: :mask_gs_jpg, offset: FoundryMap::Vector.new(25, 50) }],
+    ['offsets an opaque overlay through an alpha-channel mask',
+     { expected: 'offset', overlay: :rgba_opaque, mask: :mask_alpha, offset: FoundryMap::Vector.new(25, 50),
+       mask_options: { use_alpha: true } }],
+    ['mixes an opaque overlay at 50% without a mask',
+     { expected: 'mix_op50', overlay: :rgba_opaque, mask: nil, opacity: 50 }],
+    ['self-masks a greyscale overlay',
+     { expected: 'self_mask', overlay: :mask_gs_png, mask: :mask_gs_png }],
+    ['screens a self-masked greyscale overlay',
+     { expected: 'mask_screen', overlay: :mask_gs_png, mask: :mask_gs_png, compose: 'Screen' }],
+    ['screens a greyscale overlay without a mask',
+     { expected: 'screen', overlay: :mask_gs_png, mask: nil, compose: 'Screen' }],
+    ['composites an alpha PNG without a mask', { expected: 'alpha', overlay: :mask_alpha, mask: nil }],
+    ['screens an alpha PNG at 30% without a mask',
+     { expected: 'screen_op30', overlay: :mask_alpha, mask: nil, compose: 'Screen', opacity: 30 }],
+    ['screens an alpha PNG without a mask',
+     { expected: 'screen', overlay: :mask_alpha, mask: nil, compose: 'Screen' }]
+  ]
+
+  composite_cases.each do |description, options|
+    it description do
+      expected = test_graphic("#{folder}/expect_#{options.fetch(:expected)}.png")
+      expect(composite_case(options)).to be_image_like(expected).with_threshold(image_match_threshold)
     end
   end
 end

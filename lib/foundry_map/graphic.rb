@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require "rmagick"
-require_relative "graphic/apply_mask"
-require_relative "graphic/composite"
-require_relative "graphic/rotate"
+require 'rmagick'
+require_relative 'graphic/apply_mask'
+require_relative 'graphic/composite'
+require_relative 'graphic/rotate'
 
 module FoundryMap
   # Wrapper around RMagick providing helpful image manipulation combinations for map making.

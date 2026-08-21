@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "rmagick"
+require 'rmagick'
 
 module FoundryMap
   class Graphic
@@ -34,7 +34,7 @@ module FoundryMap
         # Rotate with a transparent background
         src = src_img.copy
         src.alpha(Magick::ActivateAlphaChannel)
-        src.background_color = "transparent"
+        src.background_color = 'transparent'
         # Negative to make it CCW
         rotated = src.rotate(-degrees.to_f)
 
@@ -46,7 +46,7 @@ module FoundryMap
         h = src_img.rows
 
         # Canvas with original dimensions, transparent background
-        canvas = Magick::Image.new(w, h) { |im| im.background_color = "transparent" }
+        canvas = Magick::Image.new(w, h) { |im| im.background_color = 'transparent' }
         canvas.alpha(Magick::ActivateAlphaChannel)
 
         # Center the rotated image on the canvas; clipping occurs automatically

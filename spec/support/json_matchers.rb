@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "json"
+require 'json'
 
 # Test-only helpers for semantic JSON comparison and Foundry opaque ID traversal.
 module JsonMatcherSupport
@@ -47,7 +47,7 @@ module JsonMatcherSupport
 
   def duplicate_json_hash(value)
     value.each_with_object({}) do |(key, nested), copy|
-      raise ArgumentError, "decoded JSON object keys must be Strings" unless key.is_a?(String)
+      raise ArgumentError, 'decoded JSON object keys must be Strings' unless key.is_a?(String)
 
       copy[key.dup] = duplicate_json_value(nested)
     end
@@ -65,7 +65,7 @@ module JsonMatcherSupport
     case value
     when Hash
       value.each_with_object({}) do |(key, nested), copy|
-        copy[key.dup] = remove_foundry_ids(nested) unless key == "_id"
+        copy[key.dup] = remove_foundry_ids(nested) unless key == '_id'
       end
     when Array then value.map { |nested| remove_foundry_ids(nested) }
     when String then value.dup
@@ -85,7 +85,7 @@ module JsonMatcherSupport
 
   def collect_hash_ids(value, result)
     value.each do |key, nested|
-      if key == "_id"
+      if key == '_id'
         result << (nested.is_a?(String) ? nested.dup : nested)
       else
         collect_foundry_ids(nested, result)
@@ -109,7 +109,7 @@ RSpec::Matchers.define :be_json_equivalent_to do |expected|
   end
 
   failure_message_when_negated do
-    "expected semantic JSON values to differ after exact _id removal"
+    'expected semantic JSON values to differ after exact _id removal'
   end
 end
 
@@ -125,6 +125,6 @@ RSpec::Matchers.define :have_valid_unique_foundry_ids do
     details = []
     details << "malformed IDs: #{@malformed.inspect}" unless @malformed.empty?
     details << "duplicate IDs: #{@duplicates.inspect}" unless @duplicates.empty?
-    "expected all exact _id values to be unique 16-character ASCII alphanumeric strings; #{details.join("; ")}"
+    "expected all exact _id values to be unique 16-character ASCII alphanumeric strings; #{details.join('; ')}"
   end
 end

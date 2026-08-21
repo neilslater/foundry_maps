@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "digest"
+require 'digest'
 
 module FoundryMap
   # Derives deterministic, independently named random-stream seeds.
@@ -17,7 +17,7 @@ module FoundryMap
     # @return [Integer] derived seed
     # @raise [ArgumentError] if the seed or stream name is invalid
     def self.derive(root_seed:, stream_name:)
-      raise ArgumentError, "root_seed must be an Integer" unless root_seed.is_a?(Integer)
+      raise ArgumentError, 'root_seed must be an Integer' unless root_seed.is_a?(Integer)
       unless stream_name.is_a?(String) && STREAM_NAME_PATTERN.match?(stream_name)
         raise ArgumentError, "stream_name must match #{STREAM_NAME_PATTERN.inspect}"
       end

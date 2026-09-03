@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-RSpec.describe 'FoundryMap::Graphic#shadow_layer' do
-  subject(:source) { FoundryMap::Graphic.new(source_image) }
+RSpec.describe FoundryMap::Graphic, '#shadow_layer' do
+  subject(:source) { described_class.new(source_image) }
 
   let(:quantum) { Magick::QuantumRange }
   let(:source_image) { alpha_shape }
@@ -33,15 +33,33 @@ RSpec.describe 'FoundryMap::Graphic#shadow_layer' do
     end
   end
 
-  it 'returns only a coloured hard silhouette with the source dimensions' do
-    result = shadow
+  def greyscale_mask
+    Magick::Image.new(9, 9) { |canvas| canvas.background_color = 'black' }.tap do |mask|
+      mask.colorspace = Magick::GRAYColorspace
+    end
+  end
+
+  def image_state(mask)
+    [
+      source.image.export_pixels(0, 0, 9, 9, 'RGBA'),
+      mask.export_pixels(0, 0, 9, 9, 'I')
+    ]
+  end
+
+  it 'retains the source dimensions' do
+    expect(shadow.image).to have_attributes(columns: 9, rows: 9)
+  end
+
+  it 'colours the occupied source silhouette' do
     expected_color = Magick::Pixel.from_color('#123456')
 
-    expect([result.image.columns, result.image.rows]).to eq([9, 9])
-    expect(rgba_at(result, 4, 4)).to eq(
+    expect(rgba_at(shadow, 4, 4)).to eq(
       [expected_color.red, expected_color.green, expected_color.blue, quantum]
     )
-    expect(alpha_at(result, 0, 0)).to eq(0)
+  end
+
+  it 'leaves pixels outside the source silhouette transparent' do
+    expect(alpha_at(shadow, 0, 0)).to eq(0)
   end
 
   it 'preserves intermediate source alpha' do
@@ -51,19 +69,19 @@ RSpec.describe 'FoundryMap::Graphic#shadow_layer' do
   end
 
   it 'uses a supplied greyscale mask instead of source alpha' do
-    mask = Magick::Image.new(9, 9) { |canvas| canvas.background_color = 'black' }
-    mask.colorspace = Magick::GRAYColorspace
+    mask = greyscale_mask
     mask.pixel_color(2, 3, Magick::Pixel.new(quantum / 2, quantum / 2, quantum / 2))
-
     result = shadow(mask:)
 
-    expect(alpha_at(result, 4, 4)).to eq(0)
-    expect(alpha_at(result, 2, 3)).to be_within(1).of(quantum / 2)
+    masked_alpha = [alpha_at(result, 4, 4), alpha_at(result, 2, 3)]
+
+    expect(masked_alpha).to match([0, be_within(1).of(quantum / 2)])
   end
 
   it 'applies percentage opacity once' do
-    expect(alpha_at(shadow(opacity: 50), 4, 4)).to be_within(1).of(quantum / 2)
-    expect(alpha_at(shadow(opacity: 0), 4, 4)).to eq(0)
+    alphas = [alpha_at(shadow(opacity: 50), 4, 4), alpha_at(shadow(opacity: 0), 4, 4)]
+
+    expect(alphas).to match([be_within(1).of(quantum / 2), 0])
   end
 
   it 'accepts an RMagick Pixel as the colour' do
@@ -73,87 +91,111 @@ RSpec.describe 'FoundryMap::Graphic#shadow_layer' do
   end
 
   it 'preserves alpha supplied as part of an RMagick colour' do
-    result = shadow(color: 'rgba(18, 52, 86, 0.5)')
+    transparent_result = shadow(color: 'rgba(18, 52, 86, 0.5)')
 
-    expect(alpha_at(result, 4, 4)).to be_within(1).of(quantum / 2)
+    expect(alpha_at(transparent_result, 4, 4)).to be_within(1).of(quantum / 2)
   end
 
   it 'expands the occupied silhouette when spread increases' do
-    hard = shadow(spread: 0)
+    hard_count = occupied_pixel_count(shadow(spread: 0))
     spread = shadow(spread: 2)
 
-    expect(occupied_pixel_count(spread)).to be > occupied_pixel_count(hard)
-    expect(alpha_at(spread, 4, 4)).to be > quantum / 2
+    expect([occupied_pixel_count(spread), alpha_at(spread, 4, 4)]).to match(
+      [be > hard_count, be > quantum / 2]
+    )
   end
 
-  it 'blurs symmetrically without translating the silhouette' do
-    result = shadow(blur: 1.5)
+  context 'with blur' do
+    let(:result) { shadow(blur: 1.5) }
 
-    expect(alpha_at(result, 3, 4)).to be_between(0, quantum).exclusive
-    expect(alpha_at(result, 3, 4)).to be_within(1).of(alpha_at(result, 5, 4))
-    expect(alpha_at(result, 4, 3)).to be_within(1).of(alpha_at(result, 4, 5))
+    it 'creates partially transparent pixels beside the silhouette' do
+      expect(alpha_at(result, 3, 4)).to be_between(0, quantum).exclusive
+    end
+
+    it 'remains symmetric without translating the silhouette' do
+      opposite_alphas = [alpha_at(result, 5, 4), alpha_at(result, 4, 5)]
+
+      expect([alpha_at(result, 3, 4), alpha_at(result, 4, 3)]).to match(
+        opposite_alphas.map { |alpha| be_within(1).of(alpha) }
+      )
+    end
   end
 
-  it 'retains fixed-canvas clipping' do
-    edge_source = FoundryMap::Graphic.new(alpha_shape(width: 5, height: 5))
-    edge_source.image.pixel_color(2, 2, 'transparent')
-    edge_source.image.pixel_color(0, 0, 'red')
+  context 'when the silhouette touches the canvas edge' do
+    let(:source_image) do
+      alpha_shape(width: 5, height: 5).tap do |image|
+        image.pixel_color(2, 2, 'transparent')
+        image.pixel_color(0, 0, 'red')
+      end
+    end
+    let(:result) { shadow(spread: 2, blur: 2) }
 
-    result = edge_source.shadow_layer(color: 'black', opacity: 100, spread: 2, blur: 2)
+    it 'retains the source dimensions' do
+      expect(result.image).to have_attributes(columns: 5, rows: 5)
+    end
 
-    expect([result.image.columns, result.image.rows]).to eq([5, 5])
-    expect(alpha_at(result, 0, 0)).to be > alpha_at(result, 4, 4)
+    it 'clips the shadow at the edge' do
+      expect(alpha_at(result, 0, 0)).to be > alpha_at(result, 4, 4)
+    end
   end
 
-  it 'does not mutate the source or supplied mask' do
-    mask = Magick::Image.new(9, 9) { |canvas| canvas.background_color = 'black' }
-    mask.colorspace = Magick::GRAYColorspace
-    mask.alpha(Magick::ActivateAlphaChannel)
-    mask.pixel_color(4, 4, 'white')
-    source_before = source.image.export_pixels(0, 0, 9, 9, 'RGBA')
-    mask_before = mask.export_pixels(0, 0, 9, 9, 'I')
+  context 'when given a mask' do
+    let(:mask) do
+      greyscale_mask.tap do |image|
+        image.alpha(Magick::ActivateAlphaChannel)
+        image.pixel_color(4, 4, 'white')
+      end
+    end
 
-    shadow(mask:, spread: 2, blur: 2)
+    it 'does not mutate the source or mask' do
+      before_state = image_state(mask)
+      shadow(mask:, spread: 2, blur: 2)
 
-    expect(source.image.export_pixels(0, 0, 9, 9, 'RGBA')).to eq(source_before)
-    expect(mask.export_pixels(0, 0, 9, 9, 'I')).to eq(mask_before)
+      expect(image_state(mask)).to eq(before_state)
+    end
   end
 
   it 'reuses the legacy shadow-only fixture as a visual regression' do
     object = test_graphic('drop_shadow/b_object.png')
-    background = test_graphic('drop_shadow/background.jpg')
-    expected = test_graphic('drop_shadow/expect_blue10_so.png')
-
     layer = object.shadow_layer(color: 'cyan', opacity: 75, spread: 3, blur: 5)
-    result = background.composite(graphic: layer)
+    result = test_graphic('drop_shadow/background.jpg').composite(graphic: layer)
 
-    expect(result).to be_image_like(expected)
+    expect(result).to be_image_like(test_graphic('drop_shadow/expect_blue10_so.png'))
   end
 
-  it 'rejects invalid opacity and distance values' do
-    expect { shadow(opacity: -1) }.to raise_error(ArgumentError, /opacity/)
-    expect { shadow(opacity: 101) }.to raise_error(ArgumentError, /opacity/)
-    expect { shadow(opacity: Float::NAN) }.to raise_error(ArgumentError, /opacity/)
-    expect { shadow(spread: -1) }.to raise_error(ArgumentError, /spread/)
-    expect { shadow(blur: Float::INFINITY) }.to raise_error(ArgumentError, /blur/)
-    expect { shadow(blur: '1') }.to raise_error(ArgumentError, /blur/)
+  {
+    opacity: [-1, 101, Float::NAN],
+    spread: [-1],
+    blur: [Float::INFINITY, '1']
+  }.each do |option, values|
+    values.each do |value|
+      it "rejects #{value.inspect} as #{option}" do
+        expect { shadow(**{ option => value }) }.to raise_error(ArgumentError, /#{option}/)
+      end
+    end
   end
 
   it 'rejects a missing alpha channel when no mask is supplied' do
-    opaque = FoundryMap::Graphic.new(make_image(color: 'red'))
+    opaque = described_class.new(make_image(color: 'red'))
 
     expect do
       opaque.shadow_layer(color: 'black', opacity: 100, spread: 0, blur: 0)
     end.to raise_error(ArgumentError, /active alpha/)
   end
 
-  it 'rejects invalid mask dimensions and colourspace' do
-    too_small = Magick::Image.new(2, 2) { |canvas| canvas.background_color = 'black' }
-    too_small.colorspace = Magick::GRAYColorspace
+  it 'rejects an empty mask image list' do
+    expect { shadow(mask: Magick::ImageList.new) }.to raise_error(ArgumentError, /contain an image/)
+  end
+
+  it 'rejects a mask with different dimensions' do
+    too_small = greyscale_mask.crop(0, 0, 2, 2)
+
+    expect { shadow(mask: too_small) }.to raise_error(ArgumentError, /dimensions/)
+  end
+
+  it 'rejects a mask outside the greyscale colourspace' do
     rgb_mask = make_image(width: 9, height: 9, color: 'white')
 
-    expect { shadow(mask: Magick::ImageList.new) }.to raise_error(ArgumentError, /contain an image/)
-    expect { shadow(mask: too_small) }.to raise_error(ArgumentError, /dimensions/)
     expect { shadow(mask: rgb_mask) }.to raise_error(ArgumentError, /GRAYColorspace/)
   end
 

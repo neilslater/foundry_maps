@@ -34,6 +34,22 @@ RSpec.describe FoundryMap::TexturePlane do
     image.columns.times.map { |column| colors_by_rgb.fetch(rgb_at(image, column, row)) }
   end
 
+  def mutate_tile_and_result
+    result = plane.window(x: 0, y: 0, width: 4, height: 3)
+    tile.pixel_color(0, 0, 'black')
+    result.image.pixel_color(0, 0, 'white')
+  end
+
+  def graphic_input_forms
+    fixture = File.join(FIXTURE_DIR, 'drop_shadow/b_object.png')
+    [tile, FoundryMap::Graphic.new(tile), Magick::ImageList.new << tile, fixture]
+  end
+
+  def rendered_dimensions(input)
+    image = described_class.new(tile: input).window(x: 0, y: 0, width: 2, height: 2).image
+    [image.columns, image.rows]
+  end
+
   describe '#window' do
     it 'renders the tile at the plane origin' do
       result = plane.window(x: 0, y: 0, width: 3, height: 2)
@@ -87,55 +103,64 @@ RSpec.describe FoundryMap::TexturePlane do
       expect(first_overlap).to eq(second_overlap)
     end
 
-    it 'preserves partial alpha exactly' do
-      alpha_tile = Magick::Image.new(2, 1) { |canvas| canvas.background_color = 'transparent' }
-      alpha_tile.alpha(Magick::ActivateAlphaChannel)
-      alpha_tile.pixel_color(0, 0, Magick::Pixel.new(quantum, 0, 0, quantum / 2))
-      alpha_tile.pixel_color(1, 0, Magick::Pixel.new(0, 0, quantum, quantum))
+    context 'with partial tile alpha' do
+      let(:tile) do
+        Magick::Image.new(2, 1) { |canvas| canvas.background_color = 'transparent' }.tap do |image|
+          image.alpha(Magick::ActivateAlphaChannel)
+          image.pixel_color(0, 0, Magick::Pixel.new(quantum, 0, 0, quantum / 2))
+          image.pixel_color(1, 0, Magick::Pixel.new(0, 0, quantum, quantum))
+        end
+      end
 
-      result = described_class.new(tile: alpha_tile).window(x: 0, y: 0, width: 3, height: 1)
+      it 'preserves partial alpha exactly' do
+        pixels = plane.window(x: 0, y: 0, width: 3, height: 1).image.export_pixels(0, 0, 3, 1, 'RGBA')
 
-      expect(result.image.export_pixels(0, 0, 3, 1, 'RGBA')).to eq(
-        [
-          quantum, 0, 0, quantum / 2,
-          0, 0, quantum, quantum,
-          quantum, 0, 0, quantum / 2
-        ]
-      )
+        expect(pixels).to eq(
+          [
+            quantum, 0, 0, quantum / 2,
+            0, 0, quantum, quantum,
+            quantum, 0, 0, quantum / 2
+          ]
+        )
+      end
     end
 
     it 'copies its tile and does not mutate it or prior results' do
       original_pixels = tile.export_pixels(0, 0, 3, 2, 'RGBA')
-      first = plane.window(x: 0, y: 0, width: 4, height: 3)
-      tile.pixel_color(0, 0, 'black')
-      first.image.pixel_color(0, 0, 'white')
-
+      mutate_tile_and_result
       second = plane.window(x: 0, y: 0, width: 4, height: 3)
 
       expect(second.image.export_pixels(0, 0, 3, 2, 'RGBA')).to eq(original_pixels)
     end
 
-    it 'rejects invalid coordinates and dimensions' do
+    it 'rejects a non-integer x coordinate' do
       expect { plane.window(x: 0.0, y: 0, width: 1, height: 1) }.to raise_error(ArgumentError, /x must/)
+    end
+
+    it 'rejects a non-integer y coordinate' do
       expect { plane.window(x: 0, y: '0', width: 1, height: 1) }.to raise_error(ArgumentError, /y must/)
+    end
+
+    it 'rejects a non-positive width' do
       expect { plane.window(x: 0, y: 0, width: 0, height: 1) }.to raise_error(ArgumentError, /width must/)
+    end
+
+    it 'rejects a non-positive height' do
       expect { plane.window(x: 0, y: 0, width: 1, height: -1) }.to raise_error(ArgumentError, /height must/)
+    end
+
+    it 'rejects missing coordinates' do
       expect { plane.window(x: 0, width: 1, height: 1) }.to raise_error(ArgumentError, /missing.*y/)
+    end
+
+    it 'rejects unknown arguments' do
       expect { plane.window(x: 0, y: 0, z: 0, width: 1, height: 1) }.to raise_error(ArgumentError, /unknown/)
     end
   end
 
   describe '.new' do
     it 'accepts the graphic input forms supported by Graphic' do
-      graphic = FoundryMap::Graphic.new(tile)
-      image_list = Magick::ImageList.new << tile
-      path = File.join(FIXTURE_DIR, 'drop_shadow/b_object.png')
-
-      dimensions = [tile, graphic, image_list, path].map do |input|
-        described_class.new(tile: input).window(x: 0, y: 0, width: 2, height: 2).image.then do |image|
-          [image.columns, image.rows]
-        end
-      end
+      dimensions = graphic_input_forms.map { |input| rendered_dimensions(input) }
 
       expect(dimensions).to eq([[2, 2], [2, 2], [2, 2], [2, 2]])
     end
@@ -148,15 +173,27 @@ RSpec.describe FoundryMap::TexturePlane do
       )
     end
 
-    it 'rejects an empty image list and invalid tile input' do
+    it 'rejects an empty image list' do
       expect { described_class.new(tile: Magick::ImageList.new) }.to raise_error(ArgumentError, /contain an image/)
+    end
+
+    it 'rejects an invalid tile input' do
       expect { described_class.new(tile: Object.new) }.to raise_error(ArgumentError, /Unsupported image type/)
     end
 
-    it 'rejects malformed or non-integer origins' do
+    it 'rejects an origin array without two components' do
       expect { described_class.new(tile:, origin: [1]) }.to raise_error(ArgumentError, /exactly two/)
+    end
+
+    it 'rejects an origin hash without both coordinates' do
       expect { described_class.new(tile:, origin: { x: 1 }) }.to raise_error(ArgumentError, /x and y/)
+    end
+
+    it 'rejects non-integer origin components' do
       expect { described_class.new(tile:, origin: [1.5, 2]) }.to raise_error(ArgumentError, /finite integers/)
+    end
+
+    it 'rejects an unsupported origin type' do
       expect { described_class.new(tile:, origin: '0,0') }.to raise_error(ArgumentError, /origin must be/)
     end
   end

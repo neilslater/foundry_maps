@@ -1,3 +1,13 @@
+GIT
+  remote: https://github.com/neilslater/ncs_rubocop_conf.git
+  revision: 985a4b5820edbe05fb1f21d39e700398709d4dbc
+  tag: v0.2.0
+  specs:
+    ncs_rubocop_conf (0.2.0)
+      rubocop (~> 1.89.0, >= 1.89.0)
+      rubocop-rake (~> 0.7.0, >= 0.7.1)
+      rubocop-rspec (~> 3.10.0, >= 3.10.2)
+
 PATH
   remote: .
   specs:
@@ -36,7 +46,7 @@ GEM
     pp (0.6.3)
       prettyprint
     prettyprint (0.2.0)
-    prism (1.6.0)
+    prism (1.9.0)
     psych (5.2.6)
       date
       stringio
@@ -66,20 +76,27 @@ GEM
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.13.0)
     rspec-support (3.13.6)
-    rubocop (1.81.6)
+    rubocop (1.89.0)
       json (~> 2.3)
       language_server-protocol (~> 3.17.0.2)
       lint_roller (~> 1.1.0)
-      parallel (~> 1.10)
+      parallel (>= 1.10)
       parser (>= 3.3.0.2)
       rainbow (>= 2.2.2, < 4.0)
       regexp_parser (>= 2.9.3, < 3.0)
-      rubocop-ast (>= 1.47.1, < 2.0)
+      rubocop-ast (>= 1.49.0, < 2.0)
       ruby-progressbar (~> 1.7)
       unicode-display_width (>= 2.4.0, < 4.0)
-    rubocop-ast (1.47.1)
+    rubocop-ast (1.50.0)
       parser (>= 3.3.7.2)
-      prism (~> 1.4)
+      prism (~> 1.7)
+    rubocop-rake (0.7.1)
+      lint_roller (~> 1.1)
+      rubocop (>= 1.72.1)
+    rubocop-rspec (3.10.2)
+      lint_roller (~> 1.1)
+      regexp_parser (>= 2.0)
+      rubocop (~> 1.86, >= 1.86.2)
     ruby-progressbar (1.13.0)
     simplecov (0.22.0)
       docile (~> 1.1)
@@ -103,11 +120,11 @@ DEPENDENCIES
   bundler-audit (~> 0.9)
   foundry_map!
   irb
+  ncs_rubocop_conf!
   rake (~> 13.0)
   rspec (~> 3.0)
-  rubocop (~> 1.21)
   simplecov (~> 0.22)
   yard (~> 0.9)
 
 BUNDLED WITH
-   2.6.9
+  4.0.16

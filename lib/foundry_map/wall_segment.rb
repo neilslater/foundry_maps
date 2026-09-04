@@ -1,30 +1,29 @@
 # frozen_string_literal: true
 
-require "json"
-require_relative "wall_segment/line"
+require 'json'
+require_relative 'wall_segment/line'
 
 module FoundryMap
   # Represents a single wall line segment
   class WallSegment
-    # rubocop:disable Naming/MethodParameterName
     include HashUtils
 
     # Foundry VTT wall defaults applied before caller-provided attributes.
     DEFAULTS = {
-      "move" => 20,
-      "sight" => 20,
-      "sound" => 20,
-      "light" => 20,
-      "dir" => 0,
-      "door" => 0,
-      "ds" => 0,
-      "threshold" => {
-        "light" => nil,
-        "sight" => nil,
-        "sound" => nil,
-        "attenuation" => false
+      'move' => 20,
+      'sight' => 20,
+      'sound' => 20,
+      'light' => 20,
+      'dir' => 0,
+      'door' => 0,
+      'ds' => 0,
+      'threshold' => {
+        'light' => nil,
+        'sight' => nil,
+        'sound' => nil,
+        'attenuation' => false
       },
-      "flags" => {}
+      'flags' => {}
     }.freeze
 
     # @!attribute [rw] move
@@ -66,26 +65,26 @@ module FoundryMap
 
     # Build a standard blocking wall segment.
     #
-    # @param c [Array(Numeric, Numeric, Numeric, Numeric)] Foundry-style coordinate array
+    # @param coordinates [Hash] keyword hash containing Foundry-style +c+ coordinates
     # @return [FoundryMap::WallSegment]
-    def self.standard(c:)
-      new(c:)
+    def self.standard(**coordinates)
+      new(c: extract_coordinate!(coordinates))
     end
 
     # Build a terrain wall that blocks neither movement nor line of sight fully.
     #
-    # @param c [Array(Numeric, Numeric, Numeric, Numeric)] Foundry-style coordinate array
+    # @param coordinates [Hash] keyword hash containing Foundry-style +c+ coordinates
     # @return [FoundryMap::WallSegment]
-    def self.passable_terrain(c:)
-      new(c:, move: 0, sight: 10, sound: 10)
+    def self.passable_terrain(**coordinates)
+      new(c: extract_coordinate!(coordinates), move: 0, sight: 10, sound: 10)
     end
 
     # Build a terrain wall that blocks movement while partially affecting sight and sound.
     #
-    # @param c [Array(Numeric, Numeric, Numeric, Numeric)] Foundry-style coordinate array
+    # @param coordinates [Hash] keyword hash containing Foundry-style +c+ coordinates
     # @return [FoundryMap::WallSegment]
-    def self.impassable_terrain(c:)
-      new(c:, sight: 10, sound: 10)
+    def self.impassable_terrain(**coordinates)
+      new(c: extract_coordinate!(coordinates), sight: 10, sound: 10)
     end
 
     # Build a wall segment from a JSON object string.
@@ -117,12 +116,12 @@ module FoundryMap
     # @return [Hash]
     def to_h
       {
-        "c" => @c_line.c,
-        "move" => @move, "sight" => @sight, "sound" => @sound, "light" => @light,
-        "dir" => @dir, "door" => @door, "ds" => @ds, "flags" => @flags, "_id" => @id,
-        "threshold" => {
-          "light" => @threshold["light"], "sight" => @threshold["sight"], "sound" => @threshold["sound"],
-          "attenuation" => @threshold["attenuation"]
+        'c' => @c_line.c,
+        'move' => @move, 'sight' => @sight, 'sound' => @sound, 'light' => @light,
+        'dir' => @dir, 'door' => @door, 'ds' => @ds, 'flags' => @flags, '_id' => @id,
+        'threshold' => {
+          'light' => @threshold['light'], 'sight' => @threshold['sight'], 'sound' => @threshold['sound'],
+          'attenuation' => @threshold['attenuation']
         }
       }
     end
@@ -160,37 +159,43 @@ module FoundryMap
     private
 
     def ensure_coordinates_present!(src)
-      return if src.key?("c") || (src.key?("c_start") && src.key?("c_end"))
+      return if src.key?('c') || (src.key?('c_start') && src.key?('c_end'))
 
-      raise ArgumentError, "WallSegment requires c: [x1,y1,x2,y2] or both c_start: and c_end:."
+      raise ArgumentError, 'WallSegment requires c: [x1,y1,x2,y2] or both c_start: and c_end:.'
     end
 
     def assign_attrs(src)
-      @id = src["_id"] || generate_id
+      @id = src['_id'] || generate_id
 
       # Build the line object from the raw source (stringified keys)
       @c_line = FoundryMap::WallSegment::Line.from_source(src)
 
-      @dir   = src["dir"]
-      @door  = src["door"]
-      @ds    = src["ds"]
-      @flags = src["flags"]
+      @dir   = src['dir']
+      @door  = src['door']
+      @ds    = src['ds']
+      @flags = src['flags']
 
       assign_blocking_attrs(src)
     end
 
     def assign_blocking_attrs(src)
-      @move      = src["move"]
-      @sight     = src["sight"]
-      @sound     = src["sound"]
-      @light     = src["light"]
-      @threshold = src["threshold"]
+      @move      = src['move']
+      @sight     = src['sight']
+      @sound     = src['sound']
+      @light     = src['light']
+      @threshold = src['threshold']
     end
 
     def generate_id
-      Nanoid.generate(size: 16, alphabet: "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
+      Nanoid.generate(size: 16, alphabet: '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ')
     end
 
-    # rubocop:enable Naming/MethodParameterName
+    def self.extract_coordinate!(coordinates)
+      unexpected = coordinates.keys - [:c]
+      raise ArgumentError, "unknown keyword: #{unexpected.first.inspect}" unless unexpected.empty?
+
+      coordinates.fetch(:c) { raise ArgumentError, 'missing keyword: :c' }
+    end
+    private_class_method :extract_coordinate!
   end
 end

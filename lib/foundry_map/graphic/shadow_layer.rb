@@ -31,7 +31,7 @@ module FoundryMap
       def validate_shadow_percentage(value)
         return if finite_real?(value) && value.between?(0, 100)
 
-        raise ArgumentError, "opacity must be a finite number from 0 through 100"
+        raise ArgumentError, 'opacity must be a finite number from 0 through 100'
       end
 
       def validate_shadow_distance(value, name)
@@ -51,7 +51,7 @@ module FoundryMap
       end
 
       def alpha_silhouette
-        raise ArgumentError, "source image must have an active alpha channel" unless image.alpha?
+        raise ArgumentError, 'source image must have an active alpha channel' unless image.alpha?
 
         image.channel(Magick::AlphaChannel)
       end
@@ -67,16 +67,16 @@ module FoundryMap
       def validate_shadow_mask_container(mask)
         return unless mask.is_a?(Magick::ImageList) && mask.empty?
 
-        raise ArgumentError, "shadow mask must contain an image"
+        raise ArgumentError, 'shadow mask must contain an image'
       end
 
       def validate_shadow_mask(silhouette)
         unless silhouette.columns == image.columns && silhouette.rows == image.rows
-          raise ArgumentError, "shadow mask dimensions must match the source image"
+          raise ArgumentError, 'shadow mask dimensions must match the source image'
         end
         return if silhouette.colorspace == Magick::GRAYColorspace
 
-        raise ArgumentError, "shadow mask must use Magick::GRAYColorspace"
+        raise ArgumentError, 'shadow mask must use Magick::GRAYColorspace'
       end
 
       def spread_silhouette(silhouette, spread)

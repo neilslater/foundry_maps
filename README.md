@@ -58,16 +58,31 @@ bundle exec rake
 ```
 
 The default Rake task runs specs with enforced line and branch coverage,
-RuboCop, Bundler Audit, YARD documentation checks, and gem package validation.
-Individual checks remain available:
+RuboCop and its exception audit, Bundler Audit, YARD documentation checks, and
+gem package validation. Individual checks remain available:
 
 ```sh
 bundle exec rspec
 bundle exec rubocop
+bundle exec ncs-rubocop-conf-audit
 bundle exec bundle-audit check --update
 bundle exec rake yard_check
 bundle exec rake package_check
 ```
+
+### RuboCop policy
+
+The repository inherits the base, Rake, and RSpec profiles from the immutable
+`ncs_rubocop_conf` v0.2.0 tag. Refactor offenses by default while preserving
+public behavior, meaningful assertions, and coverage. Before adding, retaining,
+widening, or disabling an exception, consult the maintainer with the exact
+offense, affected code, alternatives, constraint, proposed scope, and tradeoff.
+Every approved exception must have an immediately preceding
+`# RuboCop rationale:` comment.
+
+Before handoff, run both `bundle exec ncs-rubocop-conf-audit` and
+`bundle exec rubocop --ignore-disable-comments`, then report every retained
+local exception and rationale, including an explicit empty inventory.
 
 Agents and contributors may prepare release commits, signed tags, and GitHub
 releases. Publishing with `gem push` is intentionally left to the maintainer

@@ -34,7 +34,7 @@ module FoundryMap
     attr_reader :tile, :origin
 
     def coerce_tile(value)
-      raise ArgumentError, "tile must contain an image" if value.is_a?(Magick::ImageList) && value.empty?
+      raise ArgumentError, 'tile must contain an image' if value.is_a?(Magick::ImageList) && value.empty?
 
       Graphic.new(value)
     end
@@ -42,7 +42,7 @@ module FoundryMap
     def coerce_origin(value)
       components = origin_components(value)
       unless components.all? { |component| finite_integer?(component) }
-        raise ArgumentError, "origin components must be finite integers"
+        raise ArgumentError, 'origin components must be finite integers'
       end
 
       Vector.new(*components.map(&:to_i))
@@ -57,18 +57,18 @@ module FoundryMap
       when Hash
         hash_origin_components(value)
       else
-        raise ArgumentError, "origin must be a Vector, two-element Array, or Hash with x and y"
+        raise ArgumentError, 'origin must be a Vector, two-element Array, or Hash with x and y'
       end
     end
 
     def array_origin_components(value)
-      raise ArgumentError, "origin must contain exactly two components" unless value.length == 2
+      raise ArgumentError, 'origin must contain exactly two components' unless value.length == 2
 
       value
     end
 
     def hash_origin_components(value)
-      raise ArgumentError, "origin must contain x and y components" unless value.key?(:x) && value.key?(:y)
+      raise ArgumentError, 'origin must contain x and y components' unless value.key?(:x) && value.key?(:y)
 
       [value[:x], value[:y]]
     end
@@ -79,7 +79,7 @@ module FoundryMap
 
     def window_coordinates(coordinates)
       unexpected = coordinates.keys - window_coordinate_names
-      raise ArgumentError, "unknown window coordinates: #{unexpected.join(", ")}" unless unexpected.empty?
+      raise ArgumentError, "unknown window coordinates: #{unexpected.join(', ')}" unless unexpected.empty?
 
       window_coordinate_names.map do |name|
         value = coordinates.fetch(name) { raise ArgumentError, "missing window coordinate: #{name}" }
@@ -113,7 +113,7 @@ module FoundryMap
     def plane_phase(coordinate, plane_origin, tile_length) = (coordinate - plane_origin.to_i) % tile_length
 
     def transparent_canvas(width, height)
-      Magick::Image.new(width, height) { |image| image.background_color = "transparent" }.tap do |image|
+      Magick::Image.new(width, height) { |image| image.background_color = 'transparent' }.tap do |image|
         image.alpha(Magick::ActivateAlphaChannel)
       end
     end

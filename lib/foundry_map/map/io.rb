@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require "json"
-require "fileutils"
+require 'json'
+require 'fileutils'
 
 module FoundryMap
   class Map
@@ -28,9 +28,9 @@ module FoundryMap
         FileUtils.mkdir_p(dir)
 
         save_walls!(base_path)
-        save_graphics_group!(@graphics,   base_path, "graphic")
-        save_graphics_group!(@categories, base_path, "category")
-        save_graphics_group!(@exclusion,  base_path, "exclusion")
+        save_graphics_group!(@graphics,   base_path, 'graphic')
+        save_graphics_group!(@categories, base_path, 'category')
+        save_graphics_group!(@exclusion,  base_path, 'exclusion')
         nil
       end
 
@@ -43,9 +43,9 @@ module FoundryMap
         def load(base_path)
           check_load_exists!(base_path)
           walls      = load_walls(base_path)
-          graphics   = load_layer_group(base_path, "graphic",    FoundryMap::Map::ALLOWED_GRAPHIC_LAYERS)
-          categories = load_layer_group(base_path, "category",   FoundryMap::Map::ALLOWED_CATEGORY_LAYERS)
-          exclusion  = load_layer_group(base_path, "exclusion",  FoundryMap::Map::ALLOWED_EXCLUSION_LAYERS)
+          graphics   = load_layer_group(base_path, 'graphic',    FoundryMap::Map::ALLOWED_GRAPHIC_LAYERS)
+          categories = load_layer_group(base_path, 'category',   FoundryMap::Map::ALLOWED_CATEGORY_LAYERS)
+          exclusion  = load_layer_group(base_path, 'exclusion',  FoundryMap::Map::ALLOWED_EXCLUSION_LAYERS)
 
           FoundryMap::Map.new(walls:, graphics:, categories:, exclusion:)
         end

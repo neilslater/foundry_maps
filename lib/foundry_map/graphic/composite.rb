@@ -49,7 +49,7 @@ module FoundryMap
       # @param mask [Hash,nil] forwarded to ApplyMask if included (optional)
       #
       # @return [FoundryMap::Graphic]
-      def composite(graphic:, offset: Vector.zero, compose: "Over", opacity: 100, mask: nil)
+      def composite(graphic:, offset: Vector.zero, compose: 'Over', opacity: 100, mask: nil)
         out = composed_image(graphic:, offset:, compose:, opacity:, mask:)
         self.class.new(out)
       end
@@ -62,7 +62,7 @@ module FoundryMap
       # @param opacity [Numeric] 0..100 overall opacity applied to the source before compositing
       # @param mask [Hash,nil] forwarded to ApplyMask if included (optional)
       # @return [self]
-      def composite!(graphic:, offset: Vector.zero, compose: "Over", opacity: 100, mask: nil)
+      def composite!(graphic:, offset: Vector.zero, compose: 'Over', opacity: 100, mask: nil)
         @image = composed_image(graphic:, offset:, compose:, opacity:, mask:)
         self
       end
@@ -128,7 +128,7 @@ module FoundryMap
 
       def offset_alpha_mask(base, src, vec)
         alpha = extract_alpha(src)
-        mask = Magick::Image.new(base.columns, base.rows) { |img| img.background_color = "black" }
+        mask = Magick::Image.new(base.columns, base.rows) { |img| img.background_color = 'black' }
 
         mask.composite(alpha, vec.x, vec.y, Magick::OverCompositeOp)
       end

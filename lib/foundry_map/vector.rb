@@ -3,8 +3,6 @@
 module FoundryMap
   # Minimal 2D vector with light coercion and a few conveniences.
   class Vector
-    # It's normal for 2D vectors to have components x, y
-    # rubocop:disable Naming/MethodParameterName
     # @return [Float] horizontal component
     attr_reader :x
 
@@ -13,12 +11,12 @@ module FoundryMap
 
     DEGREES_TO_RADIANS = Math::PI / 180.0 # Conversion factor used by {#rotate}.
 
-    # @param x [Numeric] horizontal component
-    # @param y [Numeric] vertical component
+    # @param x_component [Numeric] horizontal component
+    # @param y_component [Numeric] vertical component
     # @return [FoundryMap::Vector]
-    def initialize(x = 0.0, y = 0.0)
-      @x = x.to_f
-      @y = y.to_f
+    def initialize(x_component = 0.0, y_component = 0.0)
+      @x = x_component.to_f
+      @y = y_component.to_f
       freeze
     end
 
@@ -57,15 +55,15 @@ module FoundryMap
     # @param other [FoundryMap::Vector, Array(Numeric, Numeric), Hash] vector-like value to add
     # @return [FoundryMap::Vector]
     def +(other)
-      o = self.class.coerce(other)
-      self.class.new(x + o.x, y + o.y)
+      other_vector = self.class.coerce(other)
+      self.class.new(x + other_vector.x, y + other_vector.y)
     end
 
     # @param other [FoundryMap::Vector, Array(Numeric, Numeric), Hash] vector-like value to subtract
     # @return [FoundryMap::Vector]
     def -(other)
-      o = self.class.coerce(other)
-      self.class.new(x - o.x, y - o.y)
+      other_vector = self.class.coerce(other)
+      self.class.new(x - other_vector.x, y - other_vector.y)
     end
 
     # @param other [Numeric, FoundryMap::Vector, Array(Numeric, Numeric), Hash] scalar or vector-like value
@@ -74,6 +72,64 @@ module FoundryMap
       return self.class.new(x * other, y * other) if other.is_a?(Numeric) # scalar multiply
 
       elementwise_mul(other)
+    end
+
+    # Divide both components by a finite, non-zero scalar.
+    # @param other [Numeric] divisor
+    # @return [FoundryMap::Vector] divided vector
+    # @raise [ArgumentError] if the scalar is zero or non-finite
+    def /(other)
+      divisor = finite_scalar(other, 'scalar')
+      raise ArgumentError, 'scalar must not be zero' if divisor.zero?
+
+      finite_vector!
+      self.class.new(x / divisor, y / divisor)
+    end
+
+    # Calculate the Euclidean magnitude.
+    # @return [Float] vector length
+    # @raise [ArgumentError] if either component is non-finite
+    def magnitude
+      finite_vector!
+      Math.hypot(x, y)
+    end
+
+    # Calculate the dot product with a vector-like value.
+    # @param other [FoundryMap::Vector, Array(Numeric, Numeric), Hash] other vector
+    # @return [Float] dot product
+    # @raise [ArgumentError] if any component is non-finite
+    def dot(other)
+      other_vector = finite_coerced_vector(other)
+      finite_vector!
+      (x * other_vector.x) + (y * other_vector.y)
+    end
+
+    # Return a unit vector in the same direction.
+    # @return [FoundryMap::Vector] normalized vector
+    # @raise [ArgumentError] if this is a zero-length or non-finite vector
+    def normalized
+      length = magnitude
+      raise ArgumentError, 'cannot normalize a zero-length vector' if length.zero?
+
+      self / length
+    end
+
+    # Return the counter-clockwise Cartesian perpendicular, +[-y, x]+.
+    # @return [FoundryMap::Vector] perpendicular vector
+    # @raise [ArgumentError] if either component is non-finite
+    def perpendicular
+      finite_vector!
+      self.class.new(-y, x)
+    end
+
+    # Calculate Euclidean distance to a vector-like point.
+    # @param other [FoundryMap::Vector, Array(Numeric, Numeric), Hash] destination point
+    # @return [Float] point-to-point distance
+    # @raise [ArgumentError] if any component is non-finite
+    def distance_to(other)
+      other_vector = finite_coerced_vector(other)
+      finite_vector!
+      Math.hypot(x - other_vector.x, y - other_vector.y)
     end
 
     # Useful helpers
@@ -86,8 +142,8 @@ module FoundryMap
     # @param other [Object] value to compare
     # @return [Boolean]
     def ==(other)
-      o = self.class.coerce(other)
-      x == o.x && y == o.y
+      other_vector = self.class.coerce(other)
+      x == other_vector.x && y == other_vector.y
     rescue StandardError
       false
     end
@@ -113,13 +169,7 @@ module FoundryMap
 
       self.class.new((x * cos) - (y * sin), (x * sin) + (y * cos))
     end
-
-    private
-
-    def elementwise_mul(other)
-      o = self.class.coerce(other)
-      self.class.new(x * o.x, y * o.y)
-    end
-    # rubocop:enable Naming/MethodParameterName
   end
 end
+
+require_relative 'vector/validation'

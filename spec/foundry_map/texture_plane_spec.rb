@@ -107,8 +107,7 @@ RSpec.describe FoundryMap::TexturePlane do
       let(:tile) do
         Magick::Image.new(2, 1) { |canvas| canvas.background_color = 'transparent' }.tap do |image|
           image.alpha(Magick::ActivateAlphaChannel)
-          image.pixel_color(0, 0, Magick::Pixel.new(quantum, 0, 0, quantum / 2))
-          image.pixel_color(1, 0, Magick::Pixel.new(0, 0, quantum, quantum))
+          image.import_pixels(0, 0, 2, 1, 'RGBA', [quantum, 0, 0, quantum / 2, 0, 0, quantum, quantum])
         end
       end
 

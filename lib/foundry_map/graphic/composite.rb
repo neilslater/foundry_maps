@@ -34,7 +34,9 @@ module FoundryMap
           quantum = Magick::QuantumRange.to_f
           image = Magick::Image.new(1, 1)
           image.alpha(Magick::ActivateAlphaChannel) if alpha < 1.0
-          image.pixel_color(0, 0, Magick::Pixel.new(red * quantum, green * quantum, blue * quantum, alpha * quantum))
+          pixel = Magick::Pixel.new(red * quantum, green * quantum, blue * quantum)
+          pixel.alpha = alpha * quantum
+          image.pixel_color(0, 0, pixel)
           image
         end
       end
@@ -116,6 +118,9 @@ module FoundryMap
 
       def legacy_alpha_composite(base, src, vec, operator)
         src_for_operator = src.copy
+        # Deactivation retains alpha samples, which Difference reads from ImageMagick 7.1.2-35.
+        # Clear them so source alpha is applied only by the final Over composite.
+        src_for_operator.alpha(Magick::OpaqueAlphaChannel)
         src_for_operator.alpha(Magick::DeactivateAlphaChannel)
 
         operator_result = base.composite(src_for_operator, vec.x, vec.y, operator)

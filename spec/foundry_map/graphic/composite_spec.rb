@@ -74,6 +74,50 @@ RSpec.describe FoundryMap::Graphic, '#composite' do
     end
   end
 
+  describe 'Difference alpha weighting' do
+    let(:base) { described_class.new(make_image(width: 3, height: 1, color: 'rgb(25%,50%,75%)')) }
+    let(:source) { make_image(width: 1, height: 1, color: 'rgba(75%,25%,50%,0.25)') }
+
+    def normalized_rgb(graphic, column)
+      rgb_at(graphic.image, column, 0).map { |value| value.to_f / Magick::QuantumRange }
+    end
+
+    it 'applies source alpha once and respects the offset' do
+      result = base.composite(graphic: source, compose: 'Difference', offset: [1, 0])
+
+      pixels = 3.times.map { |column| normalized_rgb(result, column) }
+
+      expect(pixels).to match([
+                                normalized_rgb(base, 0),
+                                [be_within(0.0001).of(0.3125), be_within(0.0001).of(0.4375),
+                                 be_within(0.0001).of(0.625)],
+                                normalized_rgb(base, 2)
+                              ])
+    end
+
+    it 'multiplies source alpha by the requested opacity once' do
+      result = base.composite(graphic: source, compose: 'Difference', opacity: 40)
+
+      expect(normalized_rgb(result, 0)).to match([
+                                                   be_within(0.0001).of(0.275), be_within(0.0001).of(0.475),
+                                                   be_within(0.0001).of(0.7)
+                                                 ])
+    end
+
+    it 'leaves the base unchanged for zero opacity' do
+      result = base.composite(graphic: source, compose: 'Difference', opacity: 0)
+
+      expect(result).to be_image_like(base).with_threshold(0)
+    end
+
+    it 'preserves the input pixels and alpha' do
+      original = source.export_pixels(0, 0, 1, 1, 'RGBA')
+      base.composite(graphic: source, compose: 'Difference')
+
+      expect(source.export_pixels(0, 0, 1, 1, 'RGBA')).to eq(original)
+    end
+  end
+
   it 'accepts an ImageMagick compose operator' do
     background = test_graphic('composite/background.png')
     overlay = test_graphic('composite/a_source_rgba_opaque.png')

@@ -45,7 +45,9 @@ jobs:
           bundler-cache: true
 
       - name: Run specs
-        run: bundle exec rspec
+        run: |
+          bundle exec ruby -rrmagick -e 'puts RUBY_DESCRIPTION; puts Magick::Long_version'
+          bundle exec rspec
 
   imagemagick-compatibility:
     name: ImageMagick ${{ matrix.imagemagick }} (Ruby 4.0)
@@ -56,6 +58,7 @@ jobs:
         imagemagick:
           - "7.1.2-27"
           - "7.1.2-28"
+          - "7.1.2-35"
 
     steps:
       - uses: actions/checkout@v5

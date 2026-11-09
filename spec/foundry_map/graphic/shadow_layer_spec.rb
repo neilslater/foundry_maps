@@ -63,7 +63,7 @@ RSpec.describe FoundryMap::Graphic, '#shadow_layer' do
   end
 
   it 'preserves intermediate source alpha' do
-    source.image.pixel_color(4, 4, Magick::Pixel.new(quantum, 0, 0, quantum / 2))
+    source.image.import_pixels(4, 4, 1, 1, 'RGBA', [quantum, 0, 0, quantum / 2])
 
     expect(alpha_at(shadow, 4, 4)).to be_within(1).of(quantum / 2)
   end

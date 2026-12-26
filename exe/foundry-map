@@ -1,0 +1,7 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'foundry_map'
+require 'foundry_map/mixed_woodland/command'
+
+exit FoundryMap::MixedWoodland::Command.run(ARGV)

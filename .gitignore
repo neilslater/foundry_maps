@@ -16,3 +16,10 @@
 # Legacy filesystem and source-control metadata
 .svn/
 Thumbs.db
+
+/ext/woodland/Makefile
+/ext/woodland/mkmf.log
+/ext/woodland/*.o
+/ext/woodland/*.bundle
+/ext/woodland/*.so
+/ext/woodland/*.dSYM/

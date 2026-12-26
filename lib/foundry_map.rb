@@ -24,3 +24,4 @@ module FoundryMap
   # Base error for failures raised by FoundryMap.
   class Error < StandardError; end
 end
+require_relative 'foundry_map/mixed_woodland'

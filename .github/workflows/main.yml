@@ -47,7 +47,7 @@ jobs:
       - name: Run specs
         run: |
           bundle exec ruby -rrmagick -e 'puts RUBY_DESCRIPTION; puts Magick::Long_version'
-          bundle exec rspec
+          bundle exec rake spec
 
   imagemagick-compatibility:
     name: ImageMagick ${{ matrix.imagemagick }} (Ruby 4.0)

@@ -1,8 +1,11 @@
 # Mixed woodland acceptance
 
-Run from a compiled checkout with the trial-5-woodland revision. The
-ordinary RSpec suite uses temporary synthetic assets. These larger checks
-use the optional pack and write only to a fresh review directory.
+Run from a compiled checkout with the companion's `trial-6-woodland`
+revision. Its Ground 049 A path texture changes background pixels relative
+to trial 5. Compare background digests only within the same pack revision
+and rendering stack. The ordinary RSpec suite uses temporary synthetic
+assets. These larger checks use the optional pack and write only to a fresh
+review directory.
 
 ```sh
 bundle exec rake compile

@@ -8,13 +8,15 @@ and global light are enabled. The Level and Wall Height settings and the
 tile module flags come from the v12 play test. Generation needs no Foundry
 connection.
 
-## Using the two local gems
+## Using the installed gems
 
-Install the local builds with `gem install --local` followed by the paths to
-both gem files when the core dependencies are already installed. The installed
-command is `foundry-map mixed-woodland`. See the [checkout example](../README.md)
-to work from source. The companion provides filenames. The generator also
-accepts an ordinary directory containing a compatible manifest and resources.
+See the [installation and CLI example](../README.md#installation). To test
+local builds with the native prerequisites and core dependencies installed,
+run `gem install --local` with the paths to both gem files, core first.
+From 0.2.0 the companion loads core and supplies paths through
+`FoundryMap::Packs::MixedWoodland`. Move calls to `.example` and `.manifest`
+from the old generator class to that module. Continue to create the generator
+with `FoundryMap::MixedWoodland.new`.
 
 ```ruby
 require 'foundry_map'
@@ -22,8 +24,11 @@ require 'foundry_map-mixed_woodland'
 require 'fileutils'
 
 FileUtils.mkdir_p('out')
-woodland = FoundryMap::MixedWoodland
-generator = woodland.new(config: woodland.example('junction'), biome: woodland.manifest)
+pack = FoundryMap::Packs::MixedWoodland
+inputs = { config: pack.example('junction'), biome: pack.manifest }
+identity = FoundryMap::MixedWoodland.validate(**inputs)
+puts identity.fetch('sha256')
+generator = FoundryMap::MixedWoodland.new(**inputs)
 result = generator.generate(
   image: 'out/woodland.webp', background_src: 'woodland/woodland.webp',
   difficulty_image: 'out/difficulty.webp', difficulty_src: 'woodland/difficulty.webp',
@@ -33,11 +38,38 @@ puts result[:counts]
 ```
 
 The companion offers `forest`, `bend` and `junction` configurations. For
-a marker-free Scene use `woodland.manifest(markers: false)` or pass the
+a marker-free Scene use `pack.manifest(markers: false)` or pass the
 companion's `unmarked.json` on the command line. Omit both difficulty
 arguments. The placement, background, walls and terrain grid are unchanged.
 Foundry media sources must be distinct nonblank paths or URLs. Copy the
 images to the stated locations before importing into a new blank Scene.
+
+### Validation and compatibility
+
+`FoundryMap::MixedWoodland.validate(biome:, config: nil)` checks a local
+manifest, all its resources (including unselected variants) and optionally
+a map configuration. It returns the same string-keyed hash as
+`result[:biome]` with `id`, `revision`, `algorithm`, canonical `sha256` and a
+`resources` map of relative paths to SHA-256 digests. Invalid files raise
+`ArgumentError`. Check the named path, restore matching assets or choose a
+compatible pack and core. Validation writes nothing and cannot predict
+placement or image encoding. Generation repeats these checks, so skip the
+separate validation call if you only need a map.
+
+The 0.2.0 companion requires core 0.2.0 or later. Future core versions may
+change these experimental interfaces. Pin a tested pair and keep the
+lockfile. For replay record both gem versions, the biome digest, the seed
+and configuration, and the rendering stack.
+
+### Sharing a map
+
+The companion's PNGs are CC0. Its artwork requires no credit when sharing
+rendered WebPs. Check the terms of any other assets you add. Companion
+JSON is MIT-licensed. Include its copyright and permission notice when
+redistributing copies or substantial portions. Scenes use transformed
+wall data and optional generation metadata includes the normalised config.
+We recommend including the companion's [licence notice](https://github.com/neilslater/foundry_map-mixed_woodland/blob/main/LICENSE.txt)
+when sharing Scenes with pack walls or metadata based on its examples.
 
 ## Changing the encounter
 
@@ -68,9 +100,15 @@ and grass. Counts can fall short when all five positions for a request fail.
 
 ## Preparing a biome
 
-Start with a copy of the companion's `temperate-forest-trial` directory.
-The reader accepts the tested `local/forest-study@2` and `forest-path-study-2`
-pair. Use the directory name as the biome ID. Update revisions and credits
+Start with a copy of the companion's `assets/mixed-woodland` directory.
+Core 0.2.0 accepts these exact pairs. Keep trial files intact for replay.
+
+| Pack | `format` | `algorithm` |
+| --- | --- | --- |
+| Public | `foundry-map/woodland-biome@1` | `mixed-woodland@1` |
+| Legacy trial | `local/forest-study@2` | `forest-path-study-2` |
+
+Use the directory name as the biome ID. Update revisions and credits
 when changing assets. Each image or wall reference gives a relative `path`
 and lowercase `sha256` of the file bytes. For example, run
 `shasum -a 256 image.png`. Keep files inside the pack with no symlinks or

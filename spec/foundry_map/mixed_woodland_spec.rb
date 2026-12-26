@@ -33,8 +33,15 @@ RSpec.describe FoundryMap::MixedWoodland do
     expect(alpha.map(&:positive?)).to eq(grid.flatten)
   end
 
-  it 'writes new media, aligned terrain markers, debug masks and a matching Scene', :aggregate_failures do
+  def generate_public_pack
+    doc.merge!('format' => 'foundry-map/woodland-biome@1', 'algorithm' => 'mixed-woodland@1')
     result = generator.generate(**outputs, debug_dir: path('debug'))
+    expect(result[:biome]).to eq(described_class.validate(biome:, config:))
+    result
+  end
+
+  it 'writes new media, aligned terrain markers, debug masks and a matching Scene', :aggregate_failures do
+    result = generate_public_pack
     verify_scene(read('scene.json'), read('record.json'))
     verify_overlay(result[:difficulty])
     expect(Dir.children(result[:debug])).to match_array(%w[arm-0.png arm-1.png arm-2.png corridor.png clearing.png])

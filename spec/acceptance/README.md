@@ -1,16 +1,15 @@
 # Mixed woodland acceptance
 
-Run from a compiled checkout with the companion's `trial-6-woodland`
-revision. Its Ground 049 A path texture changes background pixels relative
-to trial 5. Compare background digests only within the same pack revision
-and rendering stack. The ordinary RSpec suite uses temporary synthetic
+Run from a compiled checkout with the 0.2.0 companion installed separately.
+Its `mixed-woodland-1` revision preserves the trial 6 artwork and calibration.
+Compare background digests on the same rendering stack. The ordinary RSpec suite uses temporary synthetic
 assets. These larger checks use the optional pack and write only to a fresh
 review directory.
 
 ```sh
 bundle exec rake compile
 export MAGICK_THREAD_LIMIT=2
-pack=../foundry_map-mixed_woodland/assets/temperate-forest-trial/biome.json
+pack=$(ruby -rfoundry_map-mixed_woodland -e 'puts FoundryMap::Packs::MixedWoodland.manifest')
 mkdir -p tmp
 review=$(mktemp -d tmp/woodland.XXXXXX)
 bundle exec ruby -Ilib spec/acceptance/paths.rb 79000 > "$review/paths.jsonl"

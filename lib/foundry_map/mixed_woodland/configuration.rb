@@ -25,10 +25,16 @@ module FoundryMap
 
       private
 
+      def check_header(doc)
+        unless doc['format'] == 'foundry-map/mixed-woodland-config@1'
+          raise ArgumentError, "unsupported format #{doc['format'].inspect}. Use foundry-map/mixed-woodland-config@1"
+        end
+        raise ArgumentError, "expected fixed map #{MAP}" unless doc['map'] == MAP
+      end
+
       def normalize(doc)
         fields(doc, %w[format seed scene_name map branches])
-        raise ArgumentError, 'unsupported format' unless doc['format'] == 'foundry-map/mixed-woodland-config@1'
-        raise ArgumentError, "expected fixed map #{MAP}" unless doc['map'] == MAP
+        check_header(doc)
         raise ArgumentError, 'integer seed required' unless doc['seed'].is_a?(Integer)
 
         number(doc['seed'], 'seed', 0...(2**63))

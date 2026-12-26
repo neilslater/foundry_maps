@@ -5,8 +5,15 @@ All notable changes to FoundryMap will be documented in this file.
 The project follows [Semantic Versioning](https://semver.org/) once public
 releases begin.
 
-## Unreleased
+## 0.2.0 (unreleased)
 
+- Add `FoundryMap::MixedWoodland.validate(biome:, config: nil)` for checking
+  local packs and returning their identity without generating a map.
+  Accept the public `foundry-map/woodland-biome@1` and `mixed-woodland@1`
+  pair alongside the exact trial pair. Report incompatible pairs with
+  the core version and supported alternatives.
+- Use the optional 0.2.0 companion's `FoundryMap::Packs::MixedWoodland`
+  for installed manifest and example paths. Core remains independent of it.
 - Add the experimental `mixed-woodland` command and `FoundryMap::MixedWoodland`
   generator with deterministic paths, layered placement, WebP rendering,
   difficulty markers and Foundry v12 export. Supply local artwork separately.

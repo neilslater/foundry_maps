@@ -6,6 +6,12 @@ module FoundryMap
     class Biome
       include Validation
 
+      # Only the original trial and its public successor share these rules.
+      FORMATS = {
+        'foundry-map/woodland-biome@1' => 'mixed-woodland@1',
+        'local/forest-study@2' => 'forest-path-study-2'
+      }.freeze
+
       # Validated inputs in authored priority order.
       attr_reader :types, :materials, :rules, :assets, :render, :identity, :resources, :shade_end
 
@@ -43,14 +49,20 @@ module FoundryMap
       end
 
       def check_header(doc)
-        raise ArgumentError, 'unknown biome format' unless doc['format'] == 'local/forest-study@2'
-        raise ArgumentError, 'unknown algorithm' unless doc['algorithm'] == 'forest-path-study-2'
-        unless doc['id'] == File.basename(File.dirname(resources.paths.first))
-          raise ArgumentError,
-                'pack id must match directory'
-        end
+        check_pair(doc['format'], doc['algorithm'])
+        directory = File.basename(File.dirname(resources.paths.first))
+        raise ArgumentError, "pack id must match directory #{directory}" unless doc['id'] == directory
 
         text(doc['revision'], 'revision')
+      end
+
+      def check_pair(format, algorithm)
+        return if FORMATS.key?(format) && FORMATS[format] == algorithm
+
+        pairs = FORMATS.map { |key, value| "#{key} with #{value}" }
+        raise ArgumentError, "unsupported biome format #{format.inspect} with algorithm #{algorithm.inspect}. " \
+                             "foundry_map #{VERSION} supports #{pairs.join(' or ')}. " \
+                             'Install a compatible pack or use the core version recommended by its author.'
       end
 
       def layer_ids(list, expected)

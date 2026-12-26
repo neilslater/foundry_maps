@@ -39,8 +39,11 @@ end
 
 desc 'Build the gem and reject development-only packaged files'
 task package_check: :build do
-  gem_path = Dir['pkg/*.gem'].max
+  gem_path = File.join('pkg', Gem::Specification.load('foundry_map.gemspec').file_name)
   files = Gem::Package.new(gem_path).spec.files
+  sources = Dir['ext/woodland/*.{cpp,hpp}'] + ['ext/woodland/extconf.rb']
+  abort 'Incorrect native package contents' unless files.grep(%r{\Aext/}).sort == sources.sort
+
   forbidden = files.grep(%r{\A(?:spec|coverage|doc|docs/agent|AGENTS\.md)(?:/|\z)})
   abort "Development files packaged:\n#{forbidden.join("\n")}" unless forbidden.empty?
 end
@@ -49,14 +52,11 @@ desc 'Run non-spec quality checks'
 task quality: %i[rubocop rubocop_audit yard_check audit package_check]
 
 desc 'Run the complete local quality suite'
-task default: %i[spec quality]
+task default: %i[c:lint spec quality]
 
 desc 'Compile the mixed woodland numerical extension for this Ruby'
 task :compile do
-  Dir.chdir('ext/woodland') do
-    ruby 'extconf.rb'
-    sh 'make'
-  end
+  WoodlandBuild.build('release')
 end
 
 desc 'Compile the native extension before running specs'

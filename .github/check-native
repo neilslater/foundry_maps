@@ -1,0 +1,58 @@
+#!/bin/sh
+# Run inside the native Linux image. Keep deliberate failures in a disposable copy.
+set -eu
+case "$1" in
+  lint|coverage|sanitize) ;;
+  *) exit 2 ;;
+esac
+
+bundle exec rake "c:$1"
+bundle exec rake c:release
+grep -E '^CXXFLAGS .* -std=c\+\+17 -O3' ext/woodland/Makefile
+if grep -E '^(CXXFLAGS|ldflags|DLDFLAGS) .*-(Werror|fsanitize|fno-sanitize|[-]coverage)' ext/woodland/Makefile; then
+  echo "Instrumented release build" >&2
+  exit 1
+fi
+
+test "$1" != coverage || exit 0
+work=$(mktemp -d)
+cp -R Gemfile Gemfile.lock foundry_map.gemspec Rakefile rakelib lib ext spec examples .rspec "$work/"
+cd "$work"
+native=ext/woodland
+binary=$native/woodland_native.so
+
+expect_failure() {
+  if bundle exec rake "$1" >check.log 2>&1; then
+    echo "Expected $1 to fail" >&2
+    exit 1
+  fi
+  grep -F "$2" check.log || { cat check.log; exit 1; }
+}
+
+if test "$1" = sanitize; then
+  # Exercise the same preloaded RSpec process and exit path as a real finding.
+  sed -i '/^extern "C" void Init_woodland_native() {/a\
+    volatile int limit = 2147483647; limit = limit + 1;' "$native/woodland.cpp"
+  expect_failure c:sanitize 'runtime error: signed integer overflow'
+  if grep -q 'examples, .* failures' check.log; then
+    echo "Sanitizer recovered and continued into specs" >&2
+    exit 1
+  fi
+  exit 0
+fi
+
+touch "$native/preserve.me"
+echo 'static void warning_control(int unused) {}' >> "$native/woodland.cpp"
+expect_failure c:lint 'unused parameter'
+test ! -e "$binary"
+bundle exec rake compile
+test -s "$binary"
+echo '#error header_control' >> "$native/grass.hpp"
+expect_failure compile header_control
+test ! -e "$binary"
+cp /workspace/ext/woodland/grass.hpp "$native/"
+bundle exec rake compile
+echo 'abort "configuration_control"' >> "$native/extconf.rb"
+expect_failure compile configuration_control
+test ! -e "$binary"
+test -f "$native/preserve.me"

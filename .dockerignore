@@ -1,0 +1,14 @@
+.git
+.bundle
+.yardoc
+.rspec_status
+AGENTS.md
+docs/agent
+coverage
+doc
+pkg
+tmp
+ext/woodland/*
+!ext/woodland/extconf.rb
+!ext/woodland/*.cpp
+!ext/woodland/*.hpp

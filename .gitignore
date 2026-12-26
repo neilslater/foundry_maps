@@ -23,3 +23,5 @@ Thumbs.db
 /ext/woodland/*.bundle
 /ext/woodland/*.so
 /ext/woodland/*.dSYM/
+/ext/woodland/*.gcda
+/ext/woodland/*.gcno

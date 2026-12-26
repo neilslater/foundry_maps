@@ -41,6 +41,12 @@ COPY Gemfile Gemfile.lock foundry_map.gemspec ./
 COPY lib/foundry_map/version.rb lib/foundry_map/version.rb
 RUN bundle install --jobs 4 --retry 3
 
+ARG NATIVE_QUALITY=false
+RUN if [ "$NATIVE_QUALITY" = true ]; then \
+      apt-get update && apt-get install -y --no-install-recommends gcovr \
+      && rm -rf /var/lib/apt/lists/*; \
+    fi
+
 COPY . .
 
 CMD ["bundle", "exec", "rake", "spec"]

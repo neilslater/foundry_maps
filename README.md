@@ -4,14 +4,16 @@ FoundryMap is an experimental Ruby toolkit for generating attractive,
 deterministic battlemaps and preparing them for Foundry VTT. Its first proving
 ground is a ready-to-play forest path encounter map.
 
-The project currently provides reusable map, feature, wall, vector, and
-RMagick-backed graphics primitives. Generator and Foundry export APIs are still
-under active design.
+The `mixed-woodland` generator creates forest encounters from a seed, a list of
+approaches and a local biome manifest. The Ruby toolkit also provides reusable
+map, feature, wall, vector and RMagick graphics primitives. Both interfaces
+are experimental.
 
 ## Requirements
 
 - Ruby 3.3 or newer
-- ImageMagick 7 and `pkg-config`
+- ImageMagick 7 with PNG and WebP support and `pkg-config`
+- A C++17 compiler and make for the native extension (Xcode Command Line Tools on macOS)
 
 On macOS:
 
@@ -28,7 +30,36 @@ version from Bundler:
 gem "foundry_map", github: "neilslater/foundry_maps"
 ```
 
-## Usage
+## Generate a mixed woodland
+
+With the core repository and the local `foundry_map-mixed_woodland` companion
+in sibling directories, run the following from the core checkout.
+
+```sh
+bundle install
+bundle exec rake compile
+mkdir -p out
+bundle exec exe/foundry-map mixed-woodland \
+  --config examples/mixed-woodland.json \
+  --biome ../foundry_map-mixed_woodland/assets/temperate-forest-trial/biome.json \
+  --image out/woodland.webp --background-src woodland/woodland.webp \
+  --difficulty-image out/difficulty.webp --difficulty-src woodland/difficulty.webp \
+  --scene out/scene.json --metadata out/generation.json
+```
+
+Copy both WebPs into `woodland/` in Foundry's data directory. For hosted
+media use the two complete URLs as the source arguments. In Foundry v12,
+create a **new blank Scene** and use **Import Data** with `out/scene.json`.
+Import replaces the selected Scene's data. Check the grid and walls, then
+try the difficulty tile visible and hidden. It is a visual aid, so the GM
+still adjudicates terrain costs.
+
+The core gem includes the [example configuration](examples/mixed-woodland.json).
+The artwork and biome manifests live in the companion. See the
+[woodland guide](examples/mixed-woodland.md) for Ruby use, pack preparation,
+custom paths, replay and failure recovery.
+
+## Ruby primitives
 
 ```ruby
 require "foundry_map"
@@ -62,7 +93,7 @@ RuboCop and its exception audit, Bundler Audit, YARD documentation checks, and
 gem package validation. Individual checks remain available:
 
 ```sh
-bundle exec rspec
+bundle exec rake spec
 bundle exec rubocop
 bundle exec ncs-rubocop-conf-audit
 bundle exec bundle-audit check --update

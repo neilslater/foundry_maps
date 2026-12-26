@@ -50,3 +50,14 @@ task quality: %i[rubocop rubocop_audit yard_check audit package_check]
 
 desc 'Run the complete local quality suite'
 task default: %i[spec quality]
+
+desc 'Compile the mixed woodland numerical extension for this Ruby'
+task :compile do
+  Dir.chdir('ext/woodland') do
+    ruby 'extconf.rb'
+    sh 'make'
+  end
+end
+
+desc 'Compile the native extension before running specs'
+task spec: :compile

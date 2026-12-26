@@ -10,6 +10,7 @@ RUN apt-get update \
       curl \
       libjpeg62-turbo-dev \
       libpng-dev \
+      libwebp-dev \
       pkg-config \
       zlib1g-dev \
     && rm -rf /var/lib/apt/lists/*
@@ -42,4 +43,4 @@ RUN bundle install --jobs 4 --retry 3
 
 COPY . .
 
-CMD ["bundle", "exec", "rspec"]
+CMD ["bundle", "exec", "rake", "spec"]

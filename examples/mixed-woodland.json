@@ -1,0 +1,32 @@
+{
+  "format": "foundry-map/mixed-woodland-config@1",
+  "seed": 1,
+  "scene_name": "Forest Path T09 \u00b7 Woodland",
+  "map": {
+    "width_squares": 40,
+    "height_squares": 40,
+    "pixels_per_square": 100,
+    "grid_distance": 5,
+    "grid_units": "ft"
+  },
+  "branches": [
+    {
+      "id": "b0",
+      "bearing_degrees": 350,
+      "width_squares": 1,
+      "windiness": 25
+    },
+    {
+      "id": "b1",
+      "bearing_degrees": 110,
+      "width_squares": 2,
+      "windiness": 50
+    },
+    {
+      "id": "b2",
+      "bearing_degrees": 230,
+      "width_squares": 3,
+      "windiness": 75
+    }
+  ]
+}

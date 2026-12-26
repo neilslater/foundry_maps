@@ -14,9 +14,13 @@ module FoundryMap
       validate_candidate!(candidate)
       x_offset, y_offset = validate_offset!(offset)
       normalized_threshold = self.class.__send__(:validate_threshold!, threshold)
-      each_clipped_pixel(candidate, x_offset, y_offset).any? do |destination_x, destination_y, candidate_x, candidate_y|
-        occupied?(destination_x, destination_y, threshold: normalized_threshold) &&
-          candidate.occupied?(candidate_x, candidate_y, threshold: normalized_threshold)
+      region = window(candidate, x_offset, y_offset)
+      return false unless region
+
+      left, right = samples(region, candidate, x_offset, y_offset)
+      left.each_index.any? do |index|
+        left[index].fdiv(Magick::QuantumRange) >= normalized_threshold &&
+          right[index].fdiv(Magick::QuantumRange) >= normalized_threshold
       end
     end
 
@@ -35,10 +39,12 @@ module FoundryMap
     def maximum!(candidate, offset:)
       validate_candidate!(candidate)
       x_offset, y_offset = validate_offset!(offset)
-      destination_samples = intensity_samples
-      candidate_samples = candidate.__send__(:intensity_samples)
-      compose_maximum_samples!(destination_samples, candidate_samples, candidate, x_offset, y_offset)
-      @image.import_pixels(0, 0, width, height, 'I', destination_samples)
+      region = window(candidate, x_offset, y_offset)
+      return self unless region
+
+      left, right = samples(region, candidate, x_offset, y_offset)
+      right.each_with_index { |v, i| left[i] = v if v > left[i] }
+      @image.import_pixels(*region, 'I', left)
       self
     end
 
@@ -56,37 +62,24 @@ module FoundryMap
       raise ArgumentError, 'offset must be [Integer, Integer]'
     end
 
-    def compose_maximum_samples!(destination_samples, candidate_samples, candidate, x_offset, y_offset)
-      each_clipped_pixel(candidate, x_offset, y_offset) do |destination_x, destination_y, candidate_x, candidate_y|
-        destination_index = (destination_y * width) + destination_x
-        candidate_index = (candidate_y * candidate.width) + candidate_x
-        destination_samples[destination_index] = [destination_samples[destination_index],
-                                                  candidate_samples[candidate_index]].max
-      end
+    # Read only the clipped overlap. Dense scenes place hundreds of small masks
+    # and a full-canvas copy for each candidate is prohibitively expensive.
+    def samples(region, candidate, x_offset, y_offset)
+      left, top, columns, rows = region
+      [@image.export_pixels(*region, 'I'),
+       candidate.__send__(:region_samples, left - x_offset, top - y_offset, columns, rows)]
     end
 
-    def each_clipped_pixel(candidate, x_offset, y_offset)
-      return enum_for(__method__, candidate, x_offset, y_offset) unless block_given?
+    def region_samples(*region) = @image.export_pixels(*region, 'I')
 
-      ranges = clipped_ranges(candidate, x_offset, y_offset)
-      return unless ranges
-
-      x_range, y_range = ranges
-      y_range.each do |destination_y|
-        x_range.each do |destination_x|
-          yield destination_x, destination_y, destination_x - x_offset, destination_y - y_offset
-        end
-      end
-    end
-
-    def clipped_ranges(candidate, x_offset, y_offset)
+    def window(candidate, x_offset, y_offset)
       start_x = [x_offset, 0].max
       start_y = [y_offset, 0].max
       end_x = [x_offset + candidate.width, width].min
       end_y = [y_offset + candidate.height, height].min
       return if start_x >= end_x || start_y >= end_y
 
-      [(start_x...end_x), (start_y...end_y)]
+      [start_x, start_y, end_x - start_x, end_y - start_y]
     end
   end
 end

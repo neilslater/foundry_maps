@@ -1,18 +1,23 @@
 # frozen_string_literal: true
 
-require 'simplecov'
+unless ENV['FOUNDRY_MAP_DISABLE_SIMPLECOV'] == '1'
+  require 'simplecov'
 
-SimpleCov.start do
-  enable_coverage :branch
-  primary_coverage :branch
-  minimum_coverage line: 95, branch: 95
-  skip '/spec/'
+  SimpleCov.start do
+    enable_coverage :branch
+    primary_coverage :branch
+    minimum_coverage line: 95, branch: 95
+    skip '/spec/'
+  end
 end
 
 require 'foundry_map'
 require 'tmpdir'
 require_relative 'support/image_matchers'
 require_relative 'support/json_matchers'
+
+native = File.expand_path("../ext/woodland/woodland_native.#{RbConfig::CONFIG.fetch('DLEXT')}", __dir__)
+abort "Expected #{native}. Run bundle exec rake compile." unless $LOADED_FEATURES.include?(native)
 
 FIXTURE_DIR = File.join(__dir__, 'fixtures')
 

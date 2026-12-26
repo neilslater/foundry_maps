@@ -88,7 +88,8 @@ bin/setup
 bundle exec rake
 ```
 
-The default Rake task runs specs with enforced line and branch coverage,
+The default Rake task checks C++ warnings, rebuilds in release mode, then
+runs specs with enforced Ruby line and branch coverage,
 RuboCop and its exception audit, Bundler Audit, YARD documentation checks, and
 gem package validation. Individual checks remain available:
 
@@ -101,10 +102,39 @@ bundle exec rake yard_check
 bundle exec rake package_check
 ```
 
+### Woodland C++ checks
+
+`bundle exec rake c:lint` compiles the C++17 extension with warnings as
+errors on macOS and Linux. Each build replaces the checkout binary. After a
+special build, run `bundle exec rake c:release` to rebuild and verify a fresh
+load, or `bundle exec rake spec` to rebuild and run the suite. Direct RSpec
+uses the existing binary. Run one build at a time per checkout.
+
+On Linux with a GNU g++ Ruby, `bundle exec rake c:coverage` runs the full
+suite with gcov and writes gcovr reports to `coverage/cpp/`.
+`bundle exec rake c:sanitize` runs it with AddressSanitizer and fatal
+UndefinedBehaviorSanitizer. The unsanitized Ruby host makes leak reports
+unreliable, so this run disables leak detection and SimpleCov.
+
+To reproduce CI with Docker, run the following from the repository root.
+Use `lint` or `sanitize` in place of `coverage` for the other jobs.
+
+```sh
+docker build -f .github/docker/imagemagick-compatibility.Dockerfile \
+  --build-arg IMAGEMAGICK_VERSION=7.1.2-35 --build-arg NATIVE_QUALITY=true \
+  -t foundry-map-native .
+docker run --rm -v "$PWD/coverage:/workspace/coverage" foundry-map-native \
+  sh .github/check-native coverage
+```
+
+Review missed lines and branches in `coverage/cpp/index.html`. Native
+coverage requires a complete report for the binding and all three headers.
+There is no minimum native percentage.
+
 ### RuboCop policy
 
-The repository inherits the base, Rake, and RSpec profiles from the immutable
-`ncs_rubocop_conf` v0.2.0 tag. Refactor offenses by default while preserving
+The repository inherits the base, Rake, RSpec and native extension profiles
+from the immutable `ncs_rubocop_conf` v0.2.1 tag. Refactor offenses by default while preserving
 public behavior, meaningful assertions, and coverage. Before adding, retaining,
 widening, or disabling an exception, consult the maintainer with the exact
 offense, affected code, alternatives, constraint, proposed scope, and tradeoff.

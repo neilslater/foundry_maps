@@ -98,3 +98,44 @@ jobs:
 
       - name: Run quality suite
         run: bundle exec rake quality
+
+  native-quality:
+    name: Woodland C++ (${{ matrix.check }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [lint, coverage, sanitize]
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build Ruby 4.0 and ImageMagick 7.1.2-35 test image
+        run: |
+          docker build --build-arg RUBY_VERSION=4.0 \
+            --build-arg IMAGEMAGICK_VERSION=7.1.2-35 \
+            --build-arg NATIVE_QUALITY=true --tag foundry-map-native \
+            --file .github/docker/imagemagick-compatibility.Dockerfile .
+
+      - name: Run native check and verify release transition
+        run: |
+          docker run --rm -v "$PWD/coverage:/workspace/coverage" foundry-map-native \
+            sh .github/check-native "${{ matrix.check }}"
+
+      - name: Summarise native coverage
+        if: always() && matrix.check == 'coverage'
+        run: |
+          if test -s coverage/cpp/summary.txt; then
+            echo '~~~' >> "$GITHUB_STEP_SUMMARY"
+            cat coverage/cpp/summary.txt >> "$GITHUB_STEP_SUMMARY"
+            echo '~~~' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.check == 'coverage'
+        with:
+          name: woodland-coverage
+          path: coverage/cpp/
+          if-no-files-found: error
+          retention-days: 14

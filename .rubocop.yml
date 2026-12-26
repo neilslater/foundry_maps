@@ -3,3 +3,4 @@ inherit_gem:
     - config/base.yml
     - config/rake.yml
     - config/rspec.yml
+    - config/native_extension.yml

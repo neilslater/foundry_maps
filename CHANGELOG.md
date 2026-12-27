@@ -5,7 +5,7 @@ All notable changes to FoundryMap will be documented in this file.
 The project follows [Semantic Versioning](https://semver.org/) once public
 releases begin.
 
-## 0.2.0 (unreleased)
+## 0.2.0 (2026-12-27)
 
 - Generate a 40 × 40 square woodland encounter from the command line or
   Ruby. Export a WebP background, a Foundry VTT v12 Scene with walls and

@@ -31,9 +31,9 @@ module FoundryMap
       # - rotate the source (transparent background)
       # - composite it centered onto a transparent canvas of the original size
       def rotated_image(src_img, degrees)
-        # Rotate with a transparent background
         src = src_img.copy
-        src.alpha(Magick::ActivateAlphaChannel)
+        # Set initializes missing alpha to opaque while preserving existing transparency.
+        src.alpha(Magick::SetAlphaChannel)
         src.background_color = 'transparent'
         # Negative to make it CCW
         rotated = src.rotate(-degrees.to_f)

@@ -20,6 +20,8 @@ releases begin.
 
 ### For Ruby developers
 
+- Keep opaque images visible when rotating them with `Graphic#rotate` or
+  `Graphic#rotate!`. Images with an alpha channel retain their transparency.
 - Add `FoundryMap::MixedWoodland.validate(biome:, config: nil)` for checking
   local packs and returning their identity without generating a map.
   Accept the public `foundry-map/woodland-biome@1` and `mixed-woodland@1`

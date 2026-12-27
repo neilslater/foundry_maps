@@ -44,7 +44,7 @@ task package_check: :build do
   sources = Dir['ext/woodland/*.{cpp,hpp}'] + ['ext/woodland/extconf.rb']
   abort 'Incorrect native package contents' unless files.grep(%r{\Aext/}).sort == sources.sort
 
-  forbidden = files.grep(%r{\A(?:spec|coverage|doc|docs/agent|AGENTS\.md)(?:/|\z)})
+  forbidden = files.grep(%r{\A(?:spec|coverage|doc|docs/agent|docs/images|AGENTS\.md)(?:/|\z)})
   abort "Development files packaged:\n#{forbidden.join("\n")}" unless forbidden.empty?
 end
 

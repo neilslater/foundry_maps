@@ -5,13 +5,27 @@ require 'foundry_map/mixed_woodland/command'
 
 RSpec.describe FoundryMap::MixedWoodland::Command do
   it 'describes the interface' do
-    expect { described_class.run(['--help']) }.to output(/mixed-woodland.*--biome/m).to_stdout
+    expect { described_class.run(['--help']) }.to output(/mixed-woodland.*--biome.*required/m).to_stdout
   end
 
-  %w[unknown mixed-woodland].each do |name|
-    it "reports missing options for #{name}" do
-      expect { described_class.run([name]) }.to output(/foundry-map/).to_stderr
-    end
+  it 'shows usage for an unknown command' do
+    expect { described_class.run(['unknown']) }.to output(/Usage: foundry-map mixed-woodland/).to_stderr
+  end
+
+  it 'lists all missing flags and points to help', :aggregate_failures do
+    message = /--config, --biome, --image, --background-src, --scene\nRun foundry-map mixed-woodland --help/
+    expect { expect(described_class.run(['mixed-woodland'])).to eq(1) }.to output(message).to_stderr
+  end
+
+  it 'names only the missing flags when given some inputs' do
+    args = %w[mixed-woodland --config x --biome y --image z --scene s]
+    expect { described_class.run(args) }.to output(/missing argument: --background-src\n/).to_stderr
+  end
+
+  it 'reports an input error after parsing all required flags' do
+    args = %w[mixed-woodland --config x --biome y --image z --scene s --background-src u]
+    allow(FoundryMap::MixedWoodland).to receive(:new).and_raise(ArgumentError, 'invalid configuration')
+    expect { described_class.run(args) }.to output("foundry-map: invalid configuration\n").to_stderr
   end
 
   it 'rejects stray arguments' do

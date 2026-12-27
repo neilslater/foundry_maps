@@ -15,6 +15,7 @@ RSpec.describe FoundryMap::MixedWoodland do
   end
 
   def verify_scene(scene, record)
+    expect(scene['name']).to eq('Woodland Junction')
     expect(scene.dig('background', 'src')).to eq('maps/test.webp')
     expect(scene['tiles'].fetch(0)).to include('alpha' => 0.4, 'texture' => include('src' => 'maps/tile.webp'))
     verify_counts(scene, record)

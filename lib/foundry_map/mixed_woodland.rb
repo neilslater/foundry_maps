@@ -27,6 +27,17 @@ module FoundryMap
       def debug; end
     end
 
+    # Check every resource and optionally the encounter, without laying out or rendering a map.
+    #
+    # @param biome [String] path to a woodland manifest
+    # @param config [String, nil] optional map configuration path
+    # @return [Hash] the same biome identity and resource checksums recorded by #generate
+    # @raise [ArgumentError] if a document or referenced resource is missing or invalid
+    def self.validate(biome:, config: nil)
+      Configuration.new(File.expand_path(config)) unless config.nil?
+      Biome.new(File.expand_path(biome)).identity
+    end
+
     # Configure the generator with local JSON paths and an optional Ruby logger.
     def initialize(config:, biome:, logger: Console.new)
       @config_path = File.expand_path(config)

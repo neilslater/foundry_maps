@@ -26,16 +26,16 @@ module FoundryMap
 
         role == :mask ? mask(image_data) : artwork(image_data, role)
         image_data
-      rescue ArgumentError, Magick::ImageMagickError => e
-        raise ArgumentError, "#{role} #{ref.inspect} — #{e.message}"
+      rescue ArgumentError, Magick::ImageMagickError, SystemCallError => e
+        raise ArgumentError, "#{role} #{ref.inspect} — #{e.message}. Restore the image matching the manifest."
       end
 
       # Read the local wall documents attached to a variant.
       def walls(ref, size)
         fields(ref, %w[path sha256])
         FoundryV12::Woodland.ring(JSON.parse(bytes(ref)), size)
-      rescue JSON::ParserError, ArgumentError => e
-        raise ArgumentError, "walls #{ref.inspect} — #{e.message}"
+      rescue JSON::ParserError, ArgumentError, SystemCallError => e
+        raise ArgumentError, "walls #{ref.inspect} — #{e.message}. Restore the wall file matching the manifest."
       end
 
       private

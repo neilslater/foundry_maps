@@ -23,25 +23,30 @@ brew install imagemagick pkg-config
 
 ## Installation
 
-FoundryMap has not yet been released to RubyGems. To use the current repository
-version from Bundler:
+The 0.2.0 pair is in preparation. For a source install before publication,
+use both development branches in your Gemfile and run `bundle install`.
+Omit the second line if you supply your own pack or use only core primitives.
 
 ```ruby
-gem "foundry_map", github: "neilslater/foundry_maps"
+gem "foundry_map", github: "neilslater/foundry_maps", branch: "woodland-companion-releases"
+gem "foundry_map-mixed_woodland", github: "neilslater/foundry_map-mixed_woodland", branch: "woodland-companion-releases"
 ```
+
+Once both gems are published, use `gem "foundry_map", "0.2.0"` and
+`gem "foundry_map-mixed_woodland", "0.2.0"` from RubyGems for this pair.
+Commit your application's lockfile for repeatable installs.
 
 ## Generate a mixed woodland
 
-With the core repository and the local `foundry_map-mixed_woodland` companion
-in sibling directories, run the following from the core checkout.
+Ask the installed companion for both paths. The CLI also accepts paths
+to your own compatible JSON files.
 
 ```sh
-bundle install
-bundle exec rake compile
 mkdir -p out
-bundle exec exe/foundry-map mixed-woodland \
-  --config examples/mixed-woodland.json \
-  --biome ../foundry_map-mixed_woodland/assets/temperate-forest-trial/biome.json \
+config=$(bundle exec ruby -rfoundry_map-mixed_woodland -e 'puts FoundryMap::Packs::MixedWoodland.example')
+biome=$(bundle exec ruby -rfoundry_map-mixed_woodland -e 'puts FoundryMap::Packs::MixedWoodland.manifest')
+bundle exec foundry-map mixed-woodland \
+  --config "$config" --biome "$biome" \
   --image out/woodland.webp --background-src woodland/woodland.webp \
   --difficulty-image out/difficulty.webp --difficulty-src woodland/difficulty.webp \
   --scene out/scene.json --metadata out/generation.json
@@ -56,8 +61,8 @@ still adjudicates terrain costs.
 
 The core gem includes the [example configuration](examples/mixed-woodland.json).
 The artwork and biome manifests live in the companion. See the
-[woodland guide](examples/mixed-woodland.md) for Ruby use, pack preparation,
-custom paths, replay and failure recovery.
+[woodland guide](examples/mixed-woodland.md) for validation, migration from
+the trial helpers, pack preparation, sharing a map and replay.
 
 ## Ruby primitives
 

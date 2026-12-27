@@ -11,7 +11,7 @@ GIT
 PATH
   remote: .
   specs:
-    foundry_map (0.1.0)
+    foundry_map (0.2.0)
       nanoid (>= 2.0, < 3.0)
       rmagick (>= 6.1)
 

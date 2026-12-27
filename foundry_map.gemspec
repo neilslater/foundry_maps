@@ -8,8 +8,13 @@ Gem::Specification.new do |spec|
   spec.authors = ['Neil Slater']
   spec.email = ['slobo777@gmail.com']
 
-  spec.summary = 'Generates maps for importing to FoundryVTT.'
-  spec.description = 'Generates maps for importing to FoundryVTT.'
+  spec.summary = 'Generate reproducible battlemaps and Foundry VTT Scenes with Ruby.'
+  spec.description = <<~DESCRIPTION
+    Build a woodland encounter from a seed, a map configuration and a local artwork pack.
+    The foundry-map command and Ruby API export a WebP background, a Foundry VTT v12
+    Scene with walls and an optional difficult terrain overlay. The companion gem
+    foundry_map-mixed_woodland supplies the woodland artwork and example configurations.
+  DESCRIPTION
   spec.homepage = 'https://github.com/neilslater/foundry_maps'
   spec.license = 'MIT'
   spec.required_ruby_version = '>= 3.3.0'

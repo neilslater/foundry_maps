@@ -1,88 +1,156 @@
 # FoundryMap
 
-FoundryMap is an experimental Ruby toolkit for generating attractive,
-deterministic battlemaps and preparing them for Foundry VTT. Its first proving
-ground is a ready-to-play forest path encounter map.
+Generate a battlemap and import it into **Foundry VTT v12** with the walls
+already in place. Start with **Woodland Junction**, a fork in a forest
+trail on a 40 × 40 grid. Each square is five feet across.
 
-The `mixed-woodland` generator creates forest encounters from a seed, a list of
-approaches and a local biome manifest. The Ruby toolkit also provides reusable
-map, feature, wall, vector and RMagick graphics primitives. Both interfaces
-are experimental.
+<img src="https://raw.githubusercontent.com/neilslater/foundry_maps/4b15ba1e26b5862247360a8208cbc178272b2e7b/docs/images/junction.webp" width="500" alt="Overhead map of three muddy trails meeting between oak trees, rocks and patches of undergrowth">
 
-## Requirements
+*Woodland Junction, seed 1. This is the background you'll generate below.
+Foundry adds the grid, walls and optional terrain markers.*
 
-- Ruby 3.3 or newer
-- ImageMagick 7 with PNG and WebP support and `pkg-config`
-- A C++17 compiler and make for the native extension (Xcode Command Line Tools on macOS)
-
-On macOS:
-
-```sh
-brew install imagemagick pkg-config
-```
+`foundry_map` provides the command-line tool and [Ruby library](#ruby-primitives).
+The [Mixed woodland pack](https://github.com/neilslater/foundry_map-mixed_woodland)
+provides the artwork, wall shapes and three example configurations.
+You can use the library on its own or supply your own compatible pack.
+The interfaces are experimental. [Start with installation](#installation).
 
 ## Installation
 
-The 0.2.0 pair is in preparation. For a source install before publication,
-use both development branches in your Gemfile and run `bundle install`.
-Omit the second line if you supply your own pack or use only core primitives.
+You need **Ruby 3.3 or later**, Bundler, Git, a C++17 compiler, Make,
+`pkg-config` and ImageMagick 7 with PNG and WebP support. You can make
+and view the map on your computer without running Foundry.
 
-```ruby
-gem "foundry_map", github: "neilslater/foundry_maps", branch: "woodland-companion-releases"
-gem "foundry_map-mixed_woodland", github: "neilslater/foundry_map-mixed_woodland", branch: "woodland-companion-releases"
-```
-
-Once both gems are published, use `gem "foundry_map", "0.2.0"` and
-`gem "foundry_map-mixed_woodland", "0.2.0"` from RubyGems for this pair.
-Commit your application's lockfile for repeatable installs.
-
-## Generate a mixed woodland
-
-Ask the installed companion for both paths. The CLI also accepts paths
-to your own compatible JSON files.
+On macOS, install the Xcode Command Line Tools with `xcode-select --install`
+if needed. With [Homebrew](https://brew.sh/) available, run the following
+in Terminal. Check that `ruby -v` reports at least 3.3.
 
 ```sh
+brew install imagemagick pkg-config
+ruby -v
+bundle -v
+```
+
+If `bundle` is missing, run `gem install bundler` with that Ruby active.
+
+**Version 0.2.0 is in preparation.** In a directory where you keep your
+projects, run this block once. It creates `woodland-demo`, writes a Gemfile
+and installs both gems from GitHub. No repository checkout is needed.
+
+```sh
+mkdir woodland-demo && cd woodland-demo && cat > Gemfile <<'RUBY'
+source "https://rubygems.org"
+
+gem "foundry_map", github: "neilslater/foundry_maps",
+                   ref: "6d934e4031ee72c7fd6a7b93fa71e713c353c6e0"
+gem "foundry_map-mixed_woodland", github: "neilslater/foundry_map-mixed_woodland",
+                                  ref: "1e22f98238aad4918257e02ad2303f827c28d114"
+RUBY
+bundle install
+```
+
+Keep `Gemfile.lock` so you can install the same versions again.
+
+## Generate your first map
+
+In `woodland-demo`, run this block in Terminal. The first line finds the
+installed pack. The **configuration** sets the seed and paths through the
+woods. The **biome** lists the artwork and rules for placing it.
+
+```sh
+pack=$(bundle info foundry_map-mixed_woodland --path)
+
 mkdir -p out
-config=$(bundle exec ruby -rfoundry_map-mixed_woodland -e 'puts FoundryMap::Packs::MixedWoodland.example')
-biome=$(bundle exec ruby -rfoundry_map-mixed_woodland -e 'puts FoundryMap::Packs::MixedWoodland.manifest')
 bundle exec foundry-map mixed-woodland \
-  --config "$config" --biome "$biome" \
+  --config "$pack/examples/junction.json" \
+  --biome "$pack/assets/mixed-woodland/biome.json" \
   --image out/woodland.webp --background-src woodland/woodland.webp \
   --difficulty-image out/difficulty.webp --difficulty-src woodland/difficulty.webp \
   --scene out/scene.json --metadata out/generation.json
 ```
 
-Copy both WebPs into `woodland/` in Foundry's data directory. For hosted
-media use the two complete URLs as the source arguments. In Foundry v12,
-create a **new blank Scene** and use **Import Data** with `out/scene.json`.
-Import replaces the selected Scene's data. Check the grid and walls, then
-try the difficulty tile visible and hidden. It is a visual aid, so the GM
-still adjudicates terrain costs.
+You should have four files in `out/`. The background is 4000 × 4000 pixels.
+`--image` and `--difficulty-image` set the local output filenames.
+The `--background-src` and `--difficulty-src` values tell Foundry where
+to find those images after you copy them.
 
-The core gem includes the [example configuration](examples/mixed-woodland.json).
-The artwork and biome manifests live in the companion. See the
-[woodland guide](examples/mixed-woodland.md) for validation, migration from
-the trial helpers, pack preparation, sharing a map and replay.
+## Import into Foundry VTT v12
+
+Open `out/woodland.webp` to see the map. The grid and walls appear in
+Foundry. A separate tile shows white **D** markers on difficult ground.
+
+| File in `out/` | What to do with it |
+| --- | --- |
+| `woodland.webp` | Copy the background to `Data/woodland/woodland.webp`. |
+| `difficulty.webp` | Copy the transparent overlay to `Data/woodland/difficulty.webp`. |
+| `scene.json` | Import this file into a new blank Scene. |
+| `generation.json` | Keep this record of the seed, settings and placements for replay. |
+
+1. In your Foundry user data directory, create `Data/woodland/` and
+   copy both images there. The Scene uses paths relative to `Data`, so
+   match the filenames and capitalisation.
+2. **Import replaces the selected Scene's data.** Create a new blank Scene,
+   right-click it in the Scenes directory, choose **Import Data** and
+   select `out/scene.json`.
+3. Open **Woodland Junction**. Check the grid and walls, then try hiding
+   the difficulty tile. The markers are a visual aid. The GM still applies
+   movement costs.
+
+## Make another map
+
+Try a bend in a trail without the white markers. This example writes to
+`bend/` so your first map stays intact. It uses the unmarked biome and
+omits both difficulty options. The terrain grid is still in the metadata.
+
+```sh
+pack=$(bundle info foundry_map-mixed_woodland --path)
+
+mkdir -p bend
+bundle exec foundry-map mixed-woodland \
+  --config "$pack/examples/bend.json" \
+  --biome "$pack/assets/mixed-woodland/unmarked.json" \
+  --image bend/woodland.webp --background-src bend/woodland.webp \
+  --scene bend/scene.json --metadata bend/generation.json
+```
+
+- For unbroken woodland, use `forest.json` in place of `bend.json`.
+- For a different junction, copy the [configuration](examples/mixed-woodland.json)
+  with `cp "$pack/examples/junction.json" my-woods.json`. Change `"seed": 1`
+  to `"seed": 17` in the copy, then pass `--config my-woods.json`.
+- Give each map its own output and Foundry media folders. Existing output
+  files are protected unless you explicitly pass `--overwrite`.
+
+For a list of flags run `bundle exec foundry-map mixed-woodland --help`.
+The [woodland guide](examples/mixed-woodland.md) covers the
+[Ruby generator](examples/mixed-woodland.md#using-the-installed-gems),
+[troubleshooting](examples/mixed-woodland.md#troubleshooting),
+[custom encounters](examples/mixed-woodland.md#changing-the-encounter)
+and [sharing maps](examples/mixed-woodland.md#sharing-a-map).
 
 ## Ruby primitives
+
+For a project that only needs map geometry or graphics, keep the `source`
+and `foundry_map` entries in the Gemfile and omit the companion. Run
+`bundle install`. This example builds a map with a single wall.
 
 ```ruby
 require "foundry_map"
 
 start = FoundryMap::Vector.new(100, 200)
 finish = start + [300, 0]
-
-wall = FoundryMap::WallSegment.standard(
-  c: [start.x, start.y, finish.x, finish.y]
-)
-
+wall = FoundryMap::WallSegment.standard(c: [start.x, start.y, finish.x, finish.y])
 map = FoundryMap::Map.new(walls: [wall])
 ```
 
-`FoundryMap::Graphic` wraps `Magick::Image` and supports loading, saving,
-masking, compositing, and rotation. `FoundryMap::Map` and
-`FoundryMap::Feature` validate their graphical, category, exclusion, and wall
-layers when constructed.
+`FoundryMap::Graphic` wraps `Magick::Image` for loading, saving, masking,
+compositing and rotation. `FoundryMap::Map` and `FoundryMap::Feature` check
+their layers when constructed.
+
+## Versions
+
+When both gems are on RubyGems, keep the `source` line and replace the
+two GitHub entries with `gem "foundry_map", "0.2.0"` and
+`gem "foundry_map-mixed_woodland", "0.2.0"`. Run `bundle install` again.
 
 ## Development
 

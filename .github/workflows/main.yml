@@ -92,6 +92,15 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Check shell scripts with ShellCheck
+        run: shellcheck bin/setup .github/check-native
+
+      - name: Check workflows with actionlint
+        # actionlint 1.7.12 includes ShellCheck for inline scripts.
+        run: |
+          docker run --rm --network none -v "$PWD:/repo:ro" -w /repo \
+            rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
       - name: Install ImageMagick
         run: |
           sudo apt-get update
@@ -134,9 +143,11 @@ jobs:
         if: always() && matrix.check == 'coverage'
         run: |
           if test -s coverage/cpp/summary.txt; then
-            echo '~~~' >> "$GITHUB_STEP_SUMMARY"
-            cat coverage/cpp/summary.txt >> "$GITHUB_STEP_SUMMARY"
-            echo '~~~' >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo '~~~'
+              cat coverage/cpp/summary.txt
+              echo '~~~'
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - uses: actions/upload-artifact@v4

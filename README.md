@@ -180,6 +180,16 @@ bundle exec rake yard_check
 bundle exec rake package_check
 ```
 
+The Linux quality job also runs ShellCheck on the standalone scripts and
+actionlint on all GitHub Actions workflows, including their inline shell
+commands. With both tools on your PATH, run these checks from the repository
+root.
+
+```sh
+shellcheck bin/setup .github/check-native
+actionlint
+```
+
 ### Woodland C++ checks
 
 `bundle exec rake c:lint` compiles the C++17 extension with warnings as

@@ -1,5 +1,7 @@
 #include "fields.hpp"
 #include "grass.hpp"
+// Include before ruby.h so Ruby 3.3 skips <cstdbool>, deprecated by GCC 15.
+#include <stdbool.h>
 #include <ruby.h>
 namespace {
 using namespace woodland;

@@ -33,16 +33,17 @@ bundle -v
 
 If `bundle` is missing, run `gem install bundler` with that Ruby active.
 
-**Version 0.2.0 is in preparation.** In a directory where you keep your
-projects, run this block once. It creates `woodland-demo`, writes a Gemfile
-and installs both gems from GitHub. No repository checkout is needed.
+To try the upcoming 0.2.1 release with the 0.2.0 woodland pack, run this
+block once in a directory where you keep your projects. It creates
+`woodland-demo`, writes a Gemfile and installs both gems from GitHub.
+No repository checkout is needed.
 
 ```sh
 mkdir woodland-demo && cd woodland-demo && cat > Gemfile <<'RUBY'
 source "https://rubygems.org"
 
 gem "foundry_map", github: "neilslater/foundry_maps",
-                   ref: "6d934e4031ee72c7fd6a7b93fa71e713c353c6e0"
+                   ref: "72b7871adca49ddf57ac03b7499ac84b736a9a93"
 gem "foundry_map-mixed_woodland", github: "neilslater/foundry_map-mixed_woodland",
                                   ref: "1e22f98238aad4918257e02ad2303f827c28d114"
 RUBY
@@ -148,8 +149,8 @@ their layers when constructed.
 
 ## Versions
 
-When both gems are on RubyGems, keep the `source` line and replace the
-two GitHub entries with `gem "foundry_map", "0.2.0"` and
+Once 0.2.1 is available on RubyGems, keep the `source` line and replace
+the two GitHub entries with `gem "foundry_map", "0.2.1"` and
 `gem "foundry_map-mixed_woodland", "0.2.0"`. Run `bundle install` again.
 
 ## Development

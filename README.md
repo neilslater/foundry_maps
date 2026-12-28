@@ -156,7 +156,8 @@ the two GitHub entries with `gem "foundry_map", "0.2.1"` and
 ## Development
 
 CI checks the woodland extension for C++ warnings and runs the specs on
-macOS with Ruby 3.3, 3.4, 4.0 and 4.1.
+Linux with Ruby 3.3, 3.4, 4.0 and 4.1, and on macOS with Ruby 4.1 and
+Homebrew ImageMagick. The quality suite runs on Linux with Ruby 4.0.
 
 Install dependencies and run the complete quality suite:
 

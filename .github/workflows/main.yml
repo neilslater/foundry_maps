@@ -17,25 +17,34 @@ concurrency:
 
 jobs:
   specs:
-    name: Specs (Ruby ${{ matrix.ruby }})
-    runs-on: macos-latest
+    name: Specs (${{ matrix.os }}, Ruby ${{ matrix.ruby }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         ruby:
           - "3.3"
           - "3.4"
           - "4.0"
           - "4.1"
+        include:
+          - os: macos-latest
+            ruby: "4.1"
 
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install ImageMagick
-        run: brew install imagemagick pkg-config
-
-      - name: Configure RMagick build
+      - name: Install ImageMagick on Linux
+        if: runner.os == 'Linux'
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libmagickwand-7.q16hdri-dev pkg-config
+
+      - name: Install ImageMagick and configure RMagick on macOS
+        if: runner.os == 'macOS'
+        run: |
+          brew install imagemagick pkg-config
           echo "PKG_CONFIG_PATH=$(brew --prefix)/lib/pkgconfig" >> "$GITHUB_ENV"
           echo "BUNDLE_BUILD__RMAGICK=--with-opt-dir=$(brew --prefix)" >> "$GITHUB_ENV"
 
@@ -78,18 +87,15 @@ jobs:
 
   quality:
     name: Quality
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v5
 
       - name: Install ImageMagick
-        run: brew install imagemagick pkg-config
-
-      - name: Configure RMagick build
         run: |
-          echo "PKG_CONFIG_PATH=$(brew --prefix)/lib/pkgconfig" >> "$GITHUB_ENV"
-          echo "BUNDLE_BUILD__RMAGICK=--with-opt-dir=$(brew --prefix)" >> "$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y libmagickwand-7.q16hdri-dev pkg-config
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1

@@ -17,24 +17,34 @@ concurrency:
 
 jobs:
   specs:
-    name: Specs (Ruby ${{ matrix.ruby }})
-    runs-on: macos-latest
+    name: Specs (${{ matrix.os }}, Ruby ${{ matrix.ruby }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         ruby:
           - "3.3"
           - "3.4"
           - "4.0"
+          - "4.1"
+        include:
+          - os: macos-latest
+            ruby: "4.1"
 
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install ImageMagick
-        run: brew install imagemagick pkg-config
-
-      - name: Configure RMagick build
+      - name: Install ImageMagick on Linux
+        if: runner.os == 'Linux'
         run: |
+          sudo apt-get update
+          sudo apt-get install -y libmagickwand-7.q16hdri-dev pkg-config
+
+      - name: Install ImageMagick and configure RMagick on macOS
+        if: runner.os == 'macOS'
+        run: |
+          brew install imagemagick pkg-config
           echo "PKG_CONFIG_PATH=$(brew --prefix)/lib/pkgconfig" >> "$GITHUB_ENV"
           echo "BUNDLE_BUILD__RMAGICK=--with-opt-dir=$(brew --prefix)" >> "$GITHUB_ENV"
 
@@ -44,10 +54,10 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
 
-      - name: Run specs
+      - name: Check C++ warnings and run specs
         run: |
-          bundle exec ruby -rrmagick -e 'puts RUBY_DESCRIPTION; puts Magick::Long_version'
-          bundle exec rake spec
+          bundle exec ruby -e 'require "rmagick"; puts RUBY_DESCRIPTION; puts Magick::Long_version'
+          bundle exec rake c:lint spec
 
   imagemagick-compatibility:
     name: ImageMagick ${{ matrix.imagemagick }} (Ruby 4.0)
@@ -77,18 +87,24 @@ jobs:
 
   quality:
     name: Quality
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install ImageMagick
-        run: brew install imagemagick pkg-config
+      - name: Check shell scripts with ShellCheck
+        run: shellcheck bin/setup .github/check-native
 
-      - name: Configure RMagick build
+      - name: Check workflows with actionlint
+        # actionlint 1.7.12 includes ShellCheck for inline scripts.
         run: |
-          echo "PKG_CONFIG_PATH=$(brew --prefix)/lib/pkgconfig" >> "$GITHUB_ENV"
-          echo "BUNDLE_BUILD__RMAGICK=--with-opt-dir=$(brew --prefix)" >> "$GITHUB_ENV"
+          docker run --rm --network none -v "$PWD:/repo:ro" -w /repo \
+            rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libmagickwand-7.q16hdri-dev pkg-config
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
@@ -127,9 +143,11 @@ jobs:
         if: always() && matrix.check == 'coverage'
         run: |
           if test -s coverage/cpp/summary.txt; then
-            echo '~~~' >> "$GITHUB_STEP_SUMMARY"
-            cat coverage/cpp/summary.txt >> "$GITHUB_STEP_SUMMARY"
-            echo '~~~' >> "$GITHUB_STEP_SUMMARY"
+            {
+              echo '~~~'
+              cat coverage/cpp/summary.txt
+              echo '~~~'
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - uses: actions/upload-artifact@v4

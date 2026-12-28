@@ -47,7 +47,7 @@ jobs:
 
       - name: Check C++ warnings and run specs
         run: |
-          bundle exec ruby -rrmagick -e 'puts RUBY_DESCRIPTION; puts Magick::Long_version'
+          bundle exec ruby -e 'require "rmagick"; puts RUBY_DESCRIPTION; puts Magick::Long_version'
           bundle exec rake c:lint spec
 
   imagemagick-compatibility:

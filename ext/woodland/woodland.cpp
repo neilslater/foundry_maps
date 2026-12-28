@@ -148,7 +148,7 @@ VALUE wear(VALUE, VALUE fields, VALUE settings) {
 extern "C" void Init_woodland_native() {
   VALUE native = rb_define_module_under(
       rb_path2class("FoundryMap::MixedWoodland"), "Native");
-  rb_define_singleton_method(native, "layout", RUBY_METHOD_FUNC(layout), 1);
-  rb_define_singleton_method(native, "grass", RUBY_METHOD_FUNC(grass), 3);
-  rb_define_singleton_method(native, "wear", RUBY_METHOD_FUNC(wear), 2);
+  rb_define_singleton_method(native, "layout", layout, 1);
+  rb_define_singleton_method(native, "grass", grass, 3);
+  rb_define_singleton_method(native, "wear", wear, 2);
 }

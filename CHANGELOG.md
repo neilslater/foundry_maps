@@ -5,6 +5,11 @@ All notable changes to FoundryMap will be documented in this file.
 The project follows [Semantic Versioning](https://semver.org/) once public
 releases begin.
 
+## 0.2.1 (Unreleased)
+
+- Support Ruby 4.1 by registering the woodland extension's C++ callbacks
+  directly, avoiding deprecated `ANYARGS` casts. The Ruby API is unchanged.
+
 ## 0.2.0 (2026-12-27)
 
 - Generate a 40 × 40 square woodland encounter from the command line or

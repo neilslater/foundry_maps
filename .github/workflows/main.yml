@@ -26,6 +26,7 @@ jobs:
           - "3.3"
           - "3.4"
           - "4.0"
+          - "4.1"
 
     steps:
       - uses: actions/checkout@v5
@@ -44,10 +45,10 @@ jobs:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
 
-      - name: Run specs
+      - name: Check C++ warnings and run specs
         run: |
           bundle exec ruby -rrmagick -e 'puts RUBY_DESCRIPTION; puts Magick::Long_version'
-          bundle exec rake spec
+          bundle exec rake c:lint spec
 
   imagemagick-compatibility:
     name: ImageMagick ${{ matrix.imagemagick }} (Ruby 4.0)
